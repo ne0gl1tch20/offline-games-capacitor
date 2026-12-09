@@ -135,3 +135,36 @@ html, body, #app {
   font-size:11px;
   line-height:1.45;
 }
+
+
+/* Game shelf: small, tactile motion with a clear beginning and end. */
+#home-view.active,#settings-view.active,#game-view.active,#arcade-game-view.active,#downloaded-game-view.active,#webplay-view.active{animation:screen-arrive .28s cubic-bezier(.2,.75,.25,1) both}
+@keyframes screen-arrive{from{opacity:.45;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hero-art .orb{animation:orb-drift 6s ease-in-out infinite}
+.hero-art .orb-b{animation-delay:-1.4s}.hero-art .orb-c{animation-delay:-2.8s}.hero-art .orb-d{animation-delay:-4.1s}
+@keyframes orb-drift{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.catalog-list{display:grid;gap:11px}
+.catalog-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:13px;padding:13px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(135deg,#ffffff08,#ffffff02);animation:card-arrive .34s cubic-bezier(.2,.7,.2,1) both}
+.catalog-card:nth-child(2){animation-delay:.05s}.catalog-card:nth-child(3){animation-delay:.1s}.catalog-card:nth-child(4){animation-delay:.15s}
+@keyframes card-arrive{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.catalog-art{width:58px;height:58px;border-radius:13px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:25px;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff0c}
+.catalog-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.catalog-tag{font:500 8px 'DM Mono',monospace;letter-spacing:1.2px;color:var(--accent)}
+.catalog-copy strong{font-size:13px;letter-spacing:-.2px}
+.catalog-copy p{font-size:10px;line-height:1.4;color:var(--muted);margin:0}
+.catalog-version{font:9px 'DM Mono',monospace;color:#8c8b98;margin-top:3px}
+.catalog-action{border:1px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--accent);padding:9px 10px;font:700 9px 'DM Mono',monospace;white-space:nowrap;transition:transform .16s ease,background .16s ease,opacity .16s ease}
+.catalog-action:active,.tool-btn:active,.icon-btn:active,.nav-item:active,.primary-btn:active{transform:scale(.95)}
+.catalog-action:disabled{opacity:.55}
+.catalog-loading,.catalog-empty{padding:19px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:11px;text-align:center}
+.catalog-loading span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;animation:loading-pulse .8s ease-in-out infinite alternate}
+@keyframes loading-pulse{to{opacity:.25;transform:scale(.7)}}
+#downloaded-game-view{overflow:hidden;gap:0}
+.downloaded-game-frame{display:block;flex:1;min-height:0;width:100%;border:0;border-radius:12px;background:#11131b}
+.installed-mark{font:9px 'DM Mono',monospace;color:#8bd7b3;letter-spacing:.8px}
+.game-card,.webplay-launch,.coming-card,.tool-btn,.icon-btn,.back-btn,.nav-item,.swatch,.sync-btn{transition:transform .16s ease,border-color .2s ease,background-color .2s ease,color .2s ease}
+.game-card:active,.webplay-launch:active,.coming-card:active{transform:scale(.988)}
+.tile{transition:background-color .12s ease}
+@media(max-width:440px){.catalog-card{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:11px}.catalog-art{width:48px;height:48px}.catalog-action{padding:8px}}
+@media(prefers-reduced-motion:reduce){#home-view.active,#settings-view.active,#game-view.active,#arcade-game-view.active,#downloaded-game-view.active,#webplay-view.active,.catalog-card,.hero-art .orb,.catalog-loading span{animation:none!important}}
+.reduced-motion .hero-art .orb{animation:none!important}
