@@ -40,7 +40,7 @@ export function validateGameProject({ title, html, css, js }) {
   const errors = [];
   const cleanTitle = String(title ?? "").trim();
   if (!cleanTitle || cleanTitle.length > 60) errors.push("Give your game a title between 1 and 60 characters.");
-  if (typeof html !== "string" || !/<html[\\s>]/i.test(html) || !/<body[\\s>]/i.test(html)) errors.push("HTML needs both an html element and a body element.");
+  if (typeof html !== "string" || !/<html[\s>]/i.test(html) || !/<body[\s>]/i.test(html)) errors.push("HTML needs both an html element and a body element.");
   if (typeof html === "string" && !/<script[^>]+src=["']game\\.js["']/i.test(html)) errors.push('Add <script src="game.js"></script> so your game logic loads.');
   if (typeof html === "string" && !/<link[^>]+href=["']style\\.css["']/i.test(html)) errors.push('Add <link rel="stylesheet" href="style.css"> to load your styles.');
   for (const [name, value] of [["HTML",html],["CSS",css],["JavaScript",js]]) {
@@ -87,7 +87,7 @@ export function setupGameStudio() {
     const value = read();
     const safe = validateGameProject(value);
     const inlineJs = value.js.replace(/<\\/script/gi, "<\\\\/script");
-    const previewHtml = value.html.replace(/<head([^>]*)>/i, '<head$1><style>' + value.css.replace(/<\\/style/gi,"<\\\\/style") + '</style>').replace(/<script[^>]+src=["']game\\.js["'][^>]*><\\/script>/i, "<script>" + inlineJs + "</script>");
+    const previewHtml = value.html.replace(/<head([^>]*)>/i, '<head$1><style>' + value.css.replace(/<\\/style/gi,"<\/style") + '</style>').replace(/<script[^>]+src=["']game\\.js["'][^>]*><\\/script>/i, "<script>" + inlineJs + "</script>");
     $("studio-preview-frame").srcdoc = safe.valid ? previewHtml : "<!doctype html><meta name='viewport' content='width=device-width'><body style='font:16px system-ui;background:#171820;color:#eee;padding:24px'><h2>Preview needs a fix</h2><p>" + safe.errors.map(e=>e.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))).join("</p><p>") + "</p></body>";
   };
   const validate = () => {
