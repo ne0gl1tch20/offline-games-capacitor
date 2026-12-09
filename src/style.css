@@ -40,3 +40,53 @@ main{display:flex;flex:1;min-height:0;overflow:hidden}
 @media(max-width:440px){#app{padding-left:17px;padding-right:17px}.topbar{height:60px;min-height:60px;flex-basis:60px}.game-heading{padding-top:9px}.game-heading h1{font-size:36px}.score-box{min-width:56px}.board{width:min(100%,calc(100dvh - 250px));padding:7px;gap:6px}.game-hint{font-size:10px}.game-bottom span{display:none}.webplay-launch{padding:12px}}
 @media(max-height:650px){.game-heading{padding:5px 0 6px}.game-heading .eyebrow{margin-bottom:3px}.game-toolbar{margin-bottom:4px}.game-nav{height:44px;min-height:44px;flex-basis:44px}.board{width:min(100%,calc(100dvh - 210px));padding:5px;gap:5px}.game-hint,.game-bottom span{display:none}.game-bottom{margin:4px auto}.tile span{font-size:clamp(16px,5vw,27px)}}
 @media(min-width:700px){#app{padding-left:44px;padding-right:44px}.webplay-launch{max-width:570px}.board{max-width:490px}}
+
+
+/* Android edge-to-edge: keep app chrome below the system status bar. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+#app {
+  padding-top: var(--safe-top);
+  padding-bottom: 0;
+  min-height: 0;
+  height: 100dvh;
+}
+.topbar {
+  flex-basis: 66px;
+  min-height: 66px;
+}
+.bottom-nav {
+  padding-bottom: calc(8px + var(--safe-bottom));
+  flex-basis: calc(66px + var(--safe-bottom));
+  min-height: calc(66px + var(--safe-bottom));
+}
+@media (max-width: 440px) {
+  #app { padding-left: 17px; padding-right: 17px; }
+  .topbar { flex-basis: 60px; min-height: 60px; }
+}
+@media (max-height: 650px) {
+  .topbar { flex-basis: 52px; min-height: 52px; }
+}
+/* Avoid accidental page zoom/selection during fast touch play. */
+button, .board, .webplay-frame {
+  -webkit-tap-highlight-color: transparent;
+}
+.board {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+html, body, #app {
+  overscroll-behavior: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
