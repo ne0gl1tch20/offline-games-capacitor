@@ -11,7 +11,7 @@ const MIME_EXTENSIONS = new Set(["html","css","js","json","png","jpg","jpeg","we
 export function isSafeArchivePath(path) {
   if (typeof path !== "string" || !path || path.length > 180 || path.startsWith("/") || path.includes("\\") || /^[a-z]:/i.test(path)) return false;
   const parts = path.split("/");
-  return parts.every(part => part && part !== "." && part !== ".." && !part.includes("\0"));
+  return parts.every(part => part && part !== "." && part !== ".." && !part.includes("\0") && !["__proto__", "prototype", "constructor"].includes(part));
 }
 export function validateArchiveEntries(entries) {
   if (!Array.isArray(entries) || entries.length < 1 || entries.length > MAX_FILES + 1) throw new Error("A game ZIP can contain at most 30 game files plus its optional manifest.");
