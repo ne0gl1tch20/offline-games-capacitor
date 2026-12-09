@@ -57,6 +57,29 @@ export async function loadCatalog() {
   }
 }
 export function getInstalledGames() { return installedState(); }
+const IMPORTED_KEY = "arcade-imported-games-v1";
+export function getImportedGames() {
+  try {
+    const items = JSON.parse(localStorage.getItem(IMPORTED_KEY) || "[]");
+    const installed = installedState();
+    return Array.isArray(items) ? items.filter(game => installed[game.id]?.version === game.version).map(game => ({ ...game, source: "imported" })) : [];
+  } catch { return []; }
+}
+export async function saveImportedGame(game, installInfo) {
+  const imported = getImportedGames().filter(item => item.id !== game.id);
+  const installed = installedState();
+  const previous = installed[game.id];
+  imported.push(game);
+  try {
+    localStorage.setItem(IMPORTED_KEY, JSON.stringify(imported));
+    installed[game.id] = { version: game.version, title: game.title, installedAt: Date.now(), ...installInfo };
+    saveInstalled(installed);
+  } catch (error) {
+    localStorage.setItem(IMPORTED_KEY, JSON.stringify(imported.filter(item => item.id !== game.id)));
+    throw new Error("Not enough app storage to save this imported game.");
+  }
+  if (previous?.cacheName && previous.cacheName !== installInfo.cacheName) await caches.delete(previous.cacheName);
+}
 export async function installGame(game, onProgress = () => {}) {
   if (!navigator.onLine) throw new Error("Connect once to download this game. Installed games work offline.");
   validateCatalog({ games: [game] });
@@ -211,8 +234,9 @@ export async function getInstalledGameDocument(game) {
 export async function removeInstalledGame(id) {
   const installed = installedState();
   const item = installed[id];
-  if (!item) return;
-  await caches.delete(item.cacheName);
+  if (item?.cacheName) await caches.delete(item.cacheName);
   delete installed[id];
   saveInstalled(installed);
+  const imported = getImportedGames().filter(game => game.id !== id);
+  localStorage.setItem(IMPORTED_KEY, JSON.stringify(imported));
 }
