@@ -25,8 +25,9 @@
           <div class="game-info"><span class="game-tag">PUZZLE · BUILT IN</span><strong>2048</strong><span class="game-desc">Merge tiles. Make it to 2048.</span><span class="play-link">PLAY NOW <b>↗</b></span></div>
         </button>
         <button class="webplay-launch" id="launch-webplay"><span>WEB PLAY</span><b>Play the synced browser build ↗</b><small id="home-sync-status">Sync the latest web game assets from GitHub.</small></button>
-        <div class="section-head discover-head"><div><p class="eyebrow">MORE TO EXPLORE</p><h2>Coming to the arcade</h2></div></div>
-        <div class="coming-grid"><button class="coming-card" id="launch-orbit"><span>✳</span><b>Orbit Dash</b><small>Arcade · Endless runner</small><i>PLAY ↗</i></button><button class="coming-card" id="launch-hex"><span>⬡</span><b>Hex Tiles</b><small>Puzzle · Merge and match</small><i>PLAY ↗</i></button></div>
+        <div class="section-head discover-head"><div><p class="eyebrow">THE GAME SHELF</p><h2>Find your next game</h2></div><span class="count" id="catalog-status">LOADING</span></div>
+        <div id="catalog-list" class="catalog-list"><div class="catalog-loading"><span></span>Finding games for your pocket…</div></div>
+        <p class="footnote">Downloads are checked before installation. Once installed, games stay on this device.</p>
         <p class="footnote">Games installed on this device stay available offline.</p>
       </section>
       <section id="game-view" class="view">
@@ -37,7 +38,8 @@
         <div class="game-hint"><span>HOW TO PLAY</span> Slide tiles in any direction. Matching numbers merge.</div>
         <div class="game-bottom"><button id="restart-btn" class="text-btn">Restart current game</button><span>Built for tiny screens, too.</span></div>
       </section>
-      <section id="arcade-game-view" class="view"><div class="game-nav"><button class="back-btn" id="arcade-back">← <span>Library</span></button><span class="game-nav-title" id="arcade-title">Orbit Dash</span><span class="arcade-score" id="arcade-score">0</span></div><canvas id="arcade-canvas" class="arcade-canvas" aria-label="Arcade game area"></canvas><p class="arcade-caption" id="arcade-caption">Tap a lane to move.</p></section>\n      <section id="webplay-view" class="view">
+      <section id="arcade-game-view" class="view"><div class="game-nav"><button class="back-btn" id="arcade-back">← <span>Library</span></button><span class="game-nav-title" id="arcade-title">Orbit Dash</span><span class="arcade-score" id="arcade-score">0</span></div><canvas id="arcade-canvas" class="arcade-canvas" aria-label="Arcade game area"></canvas><p class="arcade-caption" id="arcade-caption">Tap a lane to move.</p></section>      <section id="downloaded-game-view" class="view"><div class="game-nav"><button class="back-btn" id="downloaded-game-back">← <span>Library</span></button><span class="game-nav-title" id="downloaded-game-title">Game</span><span class="installed-mark">INSTALLED</span></div><iframe id="downloaded-game-frame" class="downloaded-game-frame" title="Downloaded game" sandbox="allow-scripts"></iframe></section>
+      <section id="webplay-view" class="view">
         <div class="game-nav"><button class="back-btn" id="webplay-back">← <span>Library</span></button><span class="game-nav-title">Web Play · 2048</span><span class="webplay-version" id="webplay-version"></span></div>
         <div class="webplay-error hidden" id="webplay-error" role="status"></div>
         <iframe id="webplay-frame" class="webplay-frame" title="Synced 2048 Web Play" sandbox="allow-scripts"></iframe>
