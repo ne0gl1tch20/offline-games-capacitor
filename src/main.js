@@ -5,6 +5,7 @@ import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { newGame, move } from "./game.js";
 import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.js";
 import { mountArcadeGame } from "./arcade-games.js";
+import { loadCatalog, getInstalledGames, installGame, getInstalledGameDocument } from "./game-library.js";
 const $ = id => document.getElementById(id);
 const STORE = "arcade-pocket-v1";
 let saved = {};
@@ -19,10 +20,10 @@ function persist() {
   try { localStorage.setItem(STORE, JSON.stringify({ best, ...settings, game: state })); } catch {}
 }
 function showView(name) {
-  ["home", "game", "arcade-game", "webplay", "settings"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
+  ["home", "game", "arcade-game", "downloaded-game", "webplay", "settings"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
   $("nav-home").classList.toggle("selected", name !== "settings");
   $("nav-settings").classList.toggle("selected", name === "settings");
-  document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game" || name === "webplay" || name === "arcade-game");
+  document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game" || name === "webplay" || name === "arcade-game" || name === "downloaded-game");
 }
 function feedback() {
   if (settings.haptics) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
@@ -140,6 +141,63 @@ function launchArcade(mode) {
   unmountArcade = mountArcadeGame($("arcade-canvas"), mode, value => { $("arcade-score").textContent = value.toLocaleString(); });
 }
 $("launch-orbit").addEventListener("click", () => launchArcade("orbit-dash"));
+
+let catalogGames = [];
+function renderCatalog() {
+  const host = $("catalog-list"); host.replaceChildren();
+  const installed = getInstalledGames();
+  if (!catalogGames.length) {
+    const empty = document.createElement("p"); empty.className = "catalog-empty";
+    empty.textContent = "No downloadable games are listed yet."; host.append(empty); return;
+  }
+  for (const game of catalogGames) {
+    const item = document.createElement("article"); item.className = "catalog-card";
+    const art = document.createElement("div"); art.className = "catalog-art"; art.textContent = game.title.slice(0, 1);
+    const copy = document.createElement("div"); copy.className = "catalog-copy";
+    const tag = document.createElement("span"); tag.className = "catalog-tag"; tag.textContent = game.category || "GAME";
+    const title = document.createElement("strong"); title.textContent = game.title;
+    const desc = document.createElement("p"); desc.textContent = game.description || "A small game for offline play.";
+    const status = document.createElement("small"); status.className = "catalog-version";
+    const current = installed[game.id]?.version === game.version;
+    status.textContent = current ? "ON THIS DEVICE · v" + game.version : "DOWNLOAD · " + (game.files.length + " FILE" + (game.files.length === 1 ? "" : "S"));
+    copy.append(tag, title, desc, status);
+    const action = document.createElement("button"); action.className = "catalog-action";
+    action.textContent = current ? "PLAY" : "GET GAME";
+    action.addEventListener("click", async () => {
+      action.disabled = true;
+      try {
+        if (!current) {
+          action.textContent = "CHECKING…";
+          await installGame(game, progress => {
+            if (progress.stage === "download") action.textContent = "DOWNLOADING " + progress.current + "/" + progress.total;
+          });
+          renderCatalog();
+        } else {
+          $("downloaded-game-title").textContent = game.title;
+          $("downloaded-game-frame").srcdoc = await getInstalledGameDocument(game);
+          showView("downloaded-game");
+        }
+      } catch (error) {
+        action.disabled = false; action.textContent = "RETRY";
+        status.textContent = error.message || "Could not install this game.";
+      }
+    });
+    item.append(art, copy, action); host.append(item);
+  }
+}
+async function refreshCatalog() {
+  const status = $("catalog-status");
+  try {
+    const catalog = await loadCatalog(); catalogGames = catalog.games;
+    status.textContent = catalog.source === "online" ? "GAME SHELF" : "SAVED CATALOG";
+    renderCatalog();
+  } catch (error) {
+    status.textContent = "OFFLINE";
+    $("catalog-list").textContent = "Connect to load the game shelf for the first time.";
+  }
+}
+$("downloaded-game-back").addEventListener("click", () => { $("downloaded-game-frame").srcdoc = ""; showView("home"); });
+
 $("launch-hex").addEventListener("click", () => launchArcade("hex-tiles"));
 $("arcade-back").addEventListener("click", () => { if (unmountArcade) unmountArcade(); unmountArcade = null; showView("home"); });
 $("webplay-back").addEventListener("click", () => { $("webplay-frame").srcdoc = ""; showView("home"); });
@@ -183,4 +241,4 @@ if (Capacitor.isNativePlatform()) {
   StatusBar.setBackgroundColor({ color: "#101116" }).catch(() => {});
   StatusBar.setStyle({ style: Style.Light }).catch(() => {});
 }
-applySettings(); render(); persist(); refreshWebPlayStatus();
+applySettings(); render(); persist(); refreshWebPlayStatus(); refreshCatalog();
