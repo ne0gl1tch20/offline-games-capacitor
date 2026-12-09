@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "pocket-breakout",
+      "title": "Pocket Breakout",
+      "category": "ARCADE",
+      "description": "Clear a wall of blocks with a paddle you control by touch.",
+      "version": "1.0.0",
+      "entry": "index.html",
+      "files": [
+        {
+          "path": "index.html",
+          "sha256": "0b9f9287acc7b3e3a814197a0266303da085dfaddba3ac2fea25ef70e858f8d8"
+        }
+      ]
+    }
+  ]
+}
