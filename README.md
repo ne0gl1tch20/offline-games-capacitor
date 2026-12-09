@@ -64,3 +64,10 @@ Put `index.html` at the ZIP root, or include an optional `arcade-game.json` file
 ```
 
 Classic JavaScript scripts and local CSS, images, audio, video, fonts and JSON assets are supported. JavaScript ES modules and dynamic network fetches are not enabled in the sandbox.
+
+
+## Pocket Studio
+
+Open **Create** from the Game Shelf to start a small HTML game directly on the device. The editor includes a starter project, local draft autosave, a sandboxed preview, project checks, and ZIP export. The exported archive contains `arcade-game.json`, `index.html`, `style.css`, and `game.js`, ready for **Import ZIP**.
+
+The starter format uses one HTML entry, one stylesheet, and one classic JavaScript file. Keep project assets local. ES modules and remote URL dependencies are not supported by the current offline player. Studio validates required document structure, local file references, file size limits, and unsupported dependencies before export.
