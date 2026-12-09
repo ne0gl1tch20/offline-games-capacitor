@@ -1,6 +1,7 @@
 import "./style.css";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { newGame, move } from "./game.js";
+import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.js";
 const $ = id => document.getElementById(id);
 const STORE = "arcade-pocket-v1";
 let saved = {};
@@ -14,10 +15,10 @@ function persist() {
   try { localStorage.setItem(STORE, JSON.stringify({ best, ...settings, game: state })); } catch {}
 }
 function showView(name) {
-  ["home", "game", "settings"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
+  ["home", "game", "webplay", "settings"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
   $("nav-home").classList.toggle("selected", name !== "settings");
   $("nav-settings").classList.toggle("selected", name === "settings");
-  document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game");
+  document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game" || name === "webplay");
 }
 function feedback() {
   if (settings.haptics) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
@@ -62,6 +63,52 @@ function play(direction) {
   state = result; best = Math.max(best, state.score); persist(); render(); feedback();
 }
 function undo() { if (!previous) return; state = previous; previous = null; persist(); render(); }
+async function refreshWebPlayStatus() {
+  try {
+    const status = await getWebPlayStatus();
+    const message = status.ready ? `Version ${status.version} is stored on this device.` : "Not synced yet. Connect once and tap Sync Now.";
+    $("webplay-sync-status").textContent = message;
+    $("home-sync-status").textContent = status.ready ? `Offline copy ready · v${status.version}` : "Sync the latest web game assets from GitHub.";
+  } catch (error) {
+    $("webplay-sync-status").textContent = "Offline cache storage is unavailable in this browser.";
+  }
+}
+async function syncWebPlayNow() {
+  const button = $("sync-webplay");
+  button.disabled = true; button.textContent = "SYNCING…";
+  $("webplay-sync-status").textContent = "Checking the GitHub manifest…";
+  try {
+    const result = await syncWebPlay(progress => {
+      if (progress.stage === "downloading") $("webplay-sync-status").textContent = `Verifying ${progress.current}/${progress.total}: ${progress.file}`;
+      else if (progress.stage === "complete") $("webplay-sync-status").textContent = `Activating verified version ${progress.version}…`;
+    });
+    $("webplay-sync-status").textContent = result.unchanged ? `Already up to date · v${result.version}` : `Synced and verified · v${result.version}`;
+    $("home-sync-status").textContent = `Offline copy ready · v${result.version}`;
+  } catch (error) {
+    $("webplay-sync-status").textContent = error.message || "Sync failed. The previous version remains available.";
+  } finally {
+    button.disabled = false; button.textContent = "SYNC NOW";
+    refreshWebPlayStatus();
+  }
+}
+async function openWebPlay() {
+  showView("webplay");
+  $("webplay-error").classList.add("hidden");
+  $("webplay-frame").srcdoc = "";
+  try {
+    let status = await getWebPlayStatus();
+    if (navigator.onLine) {
+      try { await syncWebPlay(); status = await getWebPlayStatus(); }
+      catch (error) { if (!status.ready) throw error; }
+    }
+    const documentData = await buildWebPlayDocument();
+    $("webplay-version").textContent = `v${documentData.version}`;
+    $("webplay-frame").srcdoc = documentData.html;
+  } catch (error) {
+    $("webplay-error").textContent = error.message || "Web Play could not be opened.";
+    $("webplay-error").classList.remove("hidden");
+  }
+}
 function applySettings() {
   document.documentElement.dataset.theme = settings.theme;
   document.documentElement.classList.toggle("reduced-motion", settings.reducedMotion);
@@ -69,6 +116,10 @@ function applySettings() {
   document.querySelectorAll(".swatch").forEach(el => el.classList.toggle("selected", el.dataset.color === settings.theme));
 }
 $("launch-2048").addEventListener("click", () => { showView("game"); render(); });
+$("launch-webplay").addEventListener("click", openWebPlay);
+$("webplay-back").addEventListener("click", () => { $("webplay-frame").srcdoc = ""; showView("home"); });
+$("sync-webplay").addEventListener("click", syncWebPlayNow);
+window.addEventListener("online", refreshWebPlayStatus);
 $("back-home").addEventListener("click", () => showView("home"));
 $("open-settings").addEventListener("click", () => showView("settings"));
 $("game-settings").addEventListener("click", () => showView("settings"));
@@ -102,4 +153,4 @@ $("board").addEventListener("touchend", e => {
   touchStart = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
   play(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
 }, { passive: true });
-applySettings(); render(); persist();
+applySettings(); render(); persist(); refreshWebPlayStatus();
