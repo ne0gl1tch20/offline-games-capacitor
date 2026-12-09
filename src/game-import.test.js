@@ -12,7 +12,7 @@ test("rejects more than 30 files", () => { const entries=Array.from({length:31},
 test("rejects encrypted ZIP entries", () => assert.throws(() => validateArchiveEntries([entry("index.html",100,{flag:1})]),/Encrypted/));
 test("rejects symbolic links", () => assert.throws(() => validateArchiveEntries([entry("index.html",100,{os:3,attrs:0xa0000000})]),/Symbolic links/));
 
-test("rejects prototype-sensitive ZIP paths", () => { for (const path of ["__proto__/index.html", "assets/constructor.js", "prototype/game.js"]) assert.equal(isSafeArchivePath(path), false, path); });
+test("rejects prototype-sensitive ZIP paths", () => { for (const path of ["__proto__/index.html", "assets/__proto__/game.js", "prototype/game.js"]) assert.equal(isSafeArchivePath(path), false, path); });
 
 test("extracts a real ZIP archive and preserves nested game assets", () => {
   const archive = zipSync({
