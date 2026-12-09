@@ -105,7 +105,7 @@ export function normalizeVisualScene(scene) {
     normalized.push({
       id:item.id.slice(0,48),type:item.type,text:String(item.text??"").slice(0,100),
       color:/^#[0-9a-f]{6}$/i.test(item.color)?item.color:"#f4f1fa",
-      size:Math.max(10,Math.min(88,Number(item.size)||16)),
+      size:Math.max(10,Math.min(item.type==="image"?320:88,Number(item.size)||16)),
       action:item.type==="button" && ["none","increment-score","change-color","change-text"].includes(item.action)?item.action:"none",
       assetId:item.type==="image" && typeof item.assetId==="string"?item.assetId.slice(0,64):""
     });
