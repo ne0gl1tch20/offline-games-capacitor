@@ -27,7 +27,9 @@
         <div class="section-head discover-head"><div><p class="eyebrow">BUILT IN</p><h2>Quick picks</h2></div></div>
         <div class="coming-grid"><button class="coming-card" id="launch-orbit"><span>✳</span><b>Orbit Dash</b><small>Arcade · Endless runner</small><i>PLAY ↗</i></button><button class="coming-card" id="launch-hex"><span>⬡</span><b>Hex Tiles</b><small>Puzzle · Merge and match</small><i>PLAY ↗</i></button></div>
         <button class="webplay-launch" id="launch-webplay"><span>WEB PLAY</span><b>Play the synced browser build ↗</b><small id="home-sync-status">Sync the latest web game assets from GitHub.</small></button>
-        <div class="section-head discover-head"><div><p class="eyebrow">THE GAME SHELF</p><h2>Find your next game</h2></div><span class="count" id="catalog-status">LOADING</span></div>
+        <div class="section-head discover-head"><div><p class="eyebrow">THE GAME SHELF</p><h2>Find your next game</h2></div><div class="shelf-actions"><span class="count" id="catalog-status">LOADING</span><button class="import-game-button" id="import-game-button" type="button">＋ IMPORT ZIP</button></div></div>
+        <input id="game-zip-input" class="visually-hidden" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+        <p class="import-status" id="import-status" role="status">Bring a small HTML game project. Imports work offline.</p>
         <div id="catalog-list" class="catalog-list"><div class="catalog-loading"><span></span>Finding games for your pocket…</div></div>
         <p class="footnote">Downloads are checked before installation. Installed games stay on this device.</p>
       </section>
