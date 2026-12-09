@@ -3,15 +3,25 @@
 An offline-first mobile arcade shell built with Capacitor 8 and Vite. The first playable built-in title is 2048.
 
 ## Included
-- Responsive library, game and settings screens
+- Responsive library and settings panels with fixed app chrome
+- Game title, scores, undo/restart controls and the game board stay inside the viewport; only long library/settings content scrolls
 - Playable 2048 with touch swipes and keyboard controls
 - Score, best score, undo, restart, win and game-over states
-- Locally persisted board, score and preferences
+- Locally persisted native-app board, score and preferences
 - Four accent themes, native haptics, generated sound effects and reduced-motion option
-- Local/system fonts and bundled assets. Gameplay requires no network
-- GitHub Actions tests game rules and creates a production web build on every push
+- GitHub Actions tests game rules, validates Web Play SHA-256 hashes, builds the web app and compiles a debug APK
 
-Orbit Dash and Hex Tiles are roadmap placeholders, not playable games. Community ZIP import/download and isolated third-party game execution are not implemented yet.
+## Web Play Sync
+- The standalone browser game lives in `webplay/`.
+- The app checks `webplay/manifest.json` on GitHub and downloads only files whose SHA-256 digest changed.
+- Every downloaded asset is hash-verified before the new version is activated.
+- Files are staged in Cache Storage. The active version pointer changes only after all required files pass validation; a failed sync keeps the previous version active.
+- Synced Web Play launches from a sandboxed iframe with network access disabled, so the downloaded copy runs offline.
+- Web Play asset updates do not touch native-app save data.
+- Android APK releases remain separate: [GitHub Releases](https://github.com/ne0gl1tch20/offline-games-capacitor/releases).
+
+## Publish the browser website
+The app's sync endpoint does not depend on GitHub Pages. To publish the standalone browser game as a website, open repository **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Then add or run a Pages deployment workflow using `webplay/` as the artifact directory. The repository integration could not enable Pages because GitHub denied the required repository-settings permission.
 
 ## Run locally
 ```sh
@@ -30,10 +40,10 @@ npx cap sync android
 npx cap open android
 ```
 
-After changing web assets, run `npm run build && npx cap sync android`. Build the APK from Android Studio or run `cd android && ./gradlew assembleDebug`.
+After changing launcher assets, run `npm run build && npx cap sync android`. Build the APK from Android Studio or run `cd android && ./gradlew assembleDebug`.
 
 ## Offline behavior
-The app's web assets are bundled into the native application. Progress and preferences are stored in localStorage inside the app WebView. No account, server or connection is needed to play. Sound is generated locally with Web Audio. Haptics use Capacitor's native plugin when available.
+Launcher assets are bundled into the native application. Progress and preferences are stored locally in the app WebView. Synced Web Play assets are stored separately in Cache Storage. Neither requires a connection after the relevant assets have been downloaded. Sound is generated locally with Web Audio. Haptics use Capacitor's native plugin when available.
 
-## Community package security plan
-Third-party packages must not execute inside the privileged launcher WebView. The future installer must validate a manifest and SHA-256 digest, enforce archive size limits, reject path traversal and symlinks, extract atomically into per-game storage, and launch each title in a separate restricted WebView with a narrow bridge. This security boundary is planned, not implemented in this release.
+## Not implemented yet
+Orbit Dash and Hex Tiles are roadmap placeholders. Community ZIP import/download and isolated third-party game execution are not implemented. The security boundary for community packages remains a required future step: manifest validation, archive limits, path traversal and symlink rejection, atomic extraction, per-game storage and a restricted runtime.
