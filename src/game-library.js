@@ -18,9 +18,9 @@ export function validateCatalog(data) {
   if (!data || !Array.isArray(data.games) || data.games.length > 80) throw new Error("The game catalog is not valid.");
   const ids = new Set();
   for (const game of data.games) {
-    if (!/^[a-z0-9-]{2,48}$/.test(game.id) || ids.has(game.id) || typeof game.title !== "string" || game.title.length > 60 || !Array.isArray(game.files) || !game.files.length || game.files.length > 30) throw new Error("A game entry in the catalog is invalid.");
+    if (!/^[a-z0-9-]{2,48}$/.test(game.id) || ids.has(game.id) || typeof game.title !== "string" || game.title.length > 60 || !Array.isArray(game.files) || game.files.length !== 1) throw new Error("A game entry in the catalog is invalid.");
     ids.add(game.id);
-    if (!safePath(game.entry) || !game.entry.toLowerCase().endsWith(".html") || !game.files.some(file => file.path === game.entry)) throw new Error("A game entry point is invalid.");
+    if (!safePath(game.entry) || !game.entry.toLowerCase().endsWith(".html") || game.files[0]?.path !== game.entry) throw new Error("A game entry point is invalid.");
     for (const file of game.files) if (!safePath(file.path) || !/^[a-f0-9]{64}$/.test(file.sha256)) throw new Error("A game asset entry is invalid.");
   }
   return data;
