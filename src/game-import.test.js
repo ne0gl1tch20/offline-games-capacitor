@@ -10,3 +10,5 @@ test("rejects packages over 20 MB", () => { const entries=Array.from({length:5},
 test("rejects more than 30 files", () => { const entries=Array.from({length:31},(_,i)=>entry("asset-"+i+".js")); assert.throws(()=>validateArchiveEntries(entries),/30 game files/); });
 test("rejects encrypted ZIP entries", () => assert.throws(() => validateArchiveEntries([entry("index.html",100,{flag:1})]),/Encrypted/));
 test("rejects symbolic links", () => assert.throws(() => validateArchiveEntries([entry("index.html",100,{os:3,attrs:0xa0000000})]),/Symbolic links/));
+
+test("rejects prototype-sensitive ZIP paths", () => { for (const path of ["__proto__/index.html", "assets/constructor.js", "prototype/game.js"]) assert.equal(isSafeArchivePath(path), false, path); });
