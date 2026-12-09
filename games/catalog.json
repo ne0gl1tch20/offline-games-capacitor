@@ -11,15 +11,15 @@
       "files": [
         {
           "path": "index.html",
-          "sha256": "e3e69ab2580c0be6a42da1f875a57b88049628b39a9d1a4526b9d2d50231238f"
+          "sha256": "a2636e9199b06d278b816884fd0eae6f060026942c5919aa9eb84c4a1b5fcec8"
         },
         {
           "path": "style.css",
-          "sha256": "925cccc3c8e20b6d1a8fe626ec6d439ddf3a8185142b81337b58bdd4d2fefedc"
+          "sha256": "c71a444918d9f58f7805cbe7ca7d715f5be4c9518ed7594afa464036856582ca"
         },
         {
           "path": "game.js",
-          "sha256": "fd4df665cd8035e1f36bce98008120ce34ab0d9f0773183c5300f98e2870c6ec"
+          "sha256": "0794cedcc28a3ab988dd03f62d463efcd1792c7c7df4b05ab96f442c6475b97a"
         }
       ]
     }
