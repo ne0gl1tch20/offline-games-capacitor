@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "gameId": "arcade-pocket-2048",
+  "updatedAt": "2026-12-09",
+  "files": [
+    {"path":"index.html","sha256":"576a6548a55fbd4653af497c7a71627bd5f189e1e47e153ef3043afd0470405e","contentType":"text/html"},
+    {"path":"style.css","sha256":"d6d525c4c55825597b5608fc5f1e61d5369fc1d1680529e48fa219666cc9a8fa","contentType":"text/css"},
+    {"path":"game.js","sha256":"4ce450275005dcad0d2404a8fd761cd2e5ab2e6f0d16bc81888a81c0b9ffc617","contentType":"text/javascript"}
+  ]
+}
