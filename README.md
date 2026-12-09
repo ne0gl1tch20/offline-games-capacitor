@@ -48,3 +48,19 @@ After changing web assets, run `npm run build && npx cap sync android`. Build th
 
 ## Offline behavior
 The launcher is bundled in the app. Installed game files and synced Web Play assets are stored separately in Cache Storage. Once downloaded, those games can be launched offline. The catalog can fall back to its last cached copy, but first-time game downloads require a connection.
+
+## Importing a game ZIP
+Use **Import ZIP** in the game shelf to install a project directly from device storage. The import works offline. A ZIP can contain up to 30 game files, 20 MB extracted total and 5 MB per file. Unsafe traversal paths, duplicate paths, encrypted entries and symbolic links are rejected. Each extracted file receives a SHA-256 digest and is stored in its own offline cache.
+
+Put `index.html` at the ZIP root, or include an optional `arcade-game.json` file to set metadata and the HTML entry path:
+
+```json
+{
+  "title": "My Game",
+  "description": "A small arcade game",
+  "category": "ARCADE",
+  "entry": "index.html"
+}
+```
+
+Classic JavaScript scripts and local CSS, images, audio, video, fonts and JSON assets are supported. JavaScript ES modules and dynamic network fetches are not enabled in the sandbox.
