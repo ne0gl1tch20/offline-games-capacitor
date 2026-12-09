@@ -66,6 +66,133 @@ export function createGameZip({ title, description = "Made with Arcade Pocket St
   }, { level: 6 });
 }
 
+
+const VISUAL_STARTER = [
+  {id:"title",type:"heading",text:"Tap Garden",color:"#f4f1fa",size:34},
+  {id:"subtitle",type:"text",text:"Every tap grows your little garden.",color:"#aaa6b7",size:14},
+  {id:"plant",type:"emoji",text:"🌱",color:"#ffffff",size:76},
+  {id:"score",type:"score",text:"0",color:"#f4f1fa",size:32},
+  {id:"grow",type:"button",text:"GROW THE GARDEN",color:"#21182f",size:14,action:"increment-score"}
+];
+const VISUAL_PALETTE = [
+  {type:"heading",label:"Heading",glyph:"T"},
+  {type:"text",label:"Text",glyph:"¶"},
+  {type:"button",label:"Button",glyph:"▰"},
+  {type:"score",label:"Score",glyph:"01"},
+  {type:"emoji",label:"Emoji",glyph:"✿"}
+];
+const escapeHTML = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export function normalizeVisualScene(scene) {
+  if (!Array.isArray(scene) || scene.length < 1 || scene.length > 24) return VISUAL_STARTER.map(item=>({...item}));
+  const ids=new Set(), allowed=new Set(VISUAL_PALETTE.map(x=>x.type));
+  const normalized=[];
+  for(const item of scene){
+    if(!item || !allowed.has(item.type) || typeof item.id!=="string" || ids.has(item.id)) continue;
+    ids.add(item.id);
+    normalized.push({
+      id:item.id.slice(0,48),type:item.type,text:String(item.text??"").slice(0,100),
+      color:/^#[0-9a-f]{6}$/i.test(item.color)?item.color:"#f4f1fa",
+      size:Math.max(10,Math.min(88,Number(item.size)||16)),
+      action:item.type==="button" && ["none","increment-score","change-color","change-text"].includes(item.action)?item.action:"none"
+    });
+  }
+  return normalized.length ? normalized : VISUAL_STARTER.map(item=>({...item}));
+}
+export function buildVisualGameProject(title, scene) {
+  const items=normalizeVisualScene(scene);
+  const safeTitle=String(title||"My Pocket Game").trim().slice(0,60)||"My Pocket Game";
+  const html='<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>'+escapeHTML(safeTitle)+'</title>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n<main class="scene">\n'+items.map(item=>{
+    const text=escapeHTML(item.text);
+    if(item.type==="heading") return '<h1 class="item item-heading">'+text+'</h1>';
+    if(item.type==="text") return '<p class="item item-text">'+text+'</p>';
+    if(item.type==="emoji") return '<div class="item item-emoji" aria-label="Game art">'+text+'</div>';
+    if(item.type==="score") return '<div class="item item-score"><span id="game-score">'+text+'</span><small>SCORE</small></div>';
+    return '<button class="item item-button" data-action="'+item.action+'" type="button">'+text+'</button>';
+  }).join("\n")+'\n</main>\n<script src="game.js"><\\/script>\n</body>\n</html>';
+  const css=':root{color-scheme:dark;font-family:system-ui,sans-serif;background:#11131a;color:#f4f1fa}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,#29213d,#11131a 65%)}.scene{width:min(100%,440px);min-height:360px;padding:28px 20px;border:1px solid #393346;border-radius:24px;background:#1b1b25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;box-shadow:0 20px 55px #0006}.item{margin:0;max-width:100%;overflow-wrap:anywhere}.item-heading{font-size:'+Math.max(10,Math.min(88,items.find(x=>x.type==="heading")?.size||34))+'px;letter-spacing:-1.5px}.item-text{font-size:'+Math.max(10,Math.min(88,items.find(x=>x.type==="text")?.size||14))+'px;color:#aaa6b7}.item-emoji{font-size:'+Math.max(10,Math.min(88,items.find(x=>x.type==="emoji")?.size||76))+'px}.item-score{display:grid;gap:2px;font-size:'+Math.max(10,Math.min(88,items.find(x=>x.type==="score")?.size||32))+'px;font-weight:850}.item-score small{font-size:9px;letter-spacing:2px;color:#aaa6b7}.item-button{border:0;border-radius:13px;padding:15px 20px;background:#b9a2ff;color:#21182f;font-weight:850;font-size:14px;width:min(100%,300px)}.item-button:active{transform:scale(.98)}';
+  const js='let score=Number('+JSON.stringify(Number(items.find(x=>x.type==="score")?.text)||0)+');const scoreNode=document.querySelector("#game-score");document.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>{const action=button.dataset.action;if(action==="increment-score"){score++;if(scoreNode)scoreNode.textContent=score;}else if(action==="change-color"){document.body.style.background="#"+Math.floor(Math.random()*16777215).toString(16).padStart(6,"0");}else if(action==="change-text"){button.textContent=button.textContent==="NICE!"?"PLAY AGAIN":"NICE!";}button.animate([{transform:"scale(.96)"},{transform:"scale(1)"}],{duration:160});}));';
+  return {title:safeTitle,html,css,js};
+}
+function setupVisualBuilder(fields, save, preview, validate) {
+  const $=id=>document.getElementById(id);
+  const visual=$("studio-visual-builder");
+  if(!visual) return;
+  const sceneKey="arcade-pocket-visual-scene-v1";
+  let scene;
+  try{scene=normalizeVisualScene(JSON.parse(localStorage.getItem(sceneKey)||"null"));}catch{scene=normalizeVisualScene(null);}
+  let selected=scene[0]?.id||null;
+  const getSelected=()=>scene.find(item=>item.id===selected)||null;
+  const persist=()=>{
+    try{localStorage.setItem(sceneKey,JSON.stringify(scene));$("studio-save-status").textContent="Visual scene saved on this device";}
+    catch{$("studio-save-status").textContent="Could not save visual scene";}
+  };
+  const renderStage=()=>{
+    const stage=$("visual-stage");stage.replaceChildren();
+    for(const item of scene){
+      const el=document.createElement(item.type==="heading"?"h2":item.type==="text"?"p":item.type==="button"?"button":"div");
+      el.className="visual-object"+(item.id===selected?" selected":"")+" visual-"+item.type;
+      el.textContent=item.type==="score"?item.text:item.text;
+      el.style.color=item.color;el.style.fontSize=item.size+"px";
+      if(item.type==="button")el.type="button";
+      el.setAttribute("aria-label","Select "+item.type+" element");
+      el.addEventListener("click",event=>{event.stopPropagation();selected=item.id;renderStage();renderInspector();});
+      stage.append(el);
+    }
+    if(!scene.length){const p=document.createElement("p");p.textContent="Add an element from the left panel.";stage.append(p);}
+    $("visual-count").textContent=scene.length+" / 24 ELEMENTS";
+  };
+  const renderInspector=()=>{
+    const host=$("visual-inspector");host.replaceChildren();
+    const item=getSelected();
+    if(!item){host.textContent="Select an element on the stage to edit it.";return;}
+    const field=(label,type,value,change)=>{
+      const wrap=document.createElement("label");wrap.className="visual-control";wrap.textContent=label;
+      const input=document.createElement("input");input.type=type;input.value=value;
+      input.addEventListener("input",()=>{change(input.value);persist();renderStage();});
+      wrap.append(input);host.append(wrap);
+    };
+    field("TEXT / LABEL","text",item.text,value=>item.text=value);
+    field("COLOR","color",item.color,value=>item.color=value);
+    field("SIZE","number",item.size,value=>item.size=Math.max(10,Math.min(88,Number(value)||16)));
+    if(item.type==="button"){
+      const wrap=document.createElement("label");wrap.className="visual-control";wrap.textContent="ON TAP";
+      const select=document.createElement("select");
+      for(const [value,label] of [["none","Do nothing"],["increment-score","Add 1 to score"],["change-color","Change background color"],["change-text","Change button label"]]){
+        const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);
+      }
+      select.value=item.action||"none";select.addEventListener("change",()=>{item.action=select.value;persist();});
+      wrap.append(select);host.append(wrap);
+    }
+    const remove=document.createElement("button");remove.className="visual-remove";remove.type="button";remove.textContent="REMOVE ELEMENT";
+    remove.addEventListener("click",()=>{scene=scene.filter(x=>x.id!==item.id);selected=scene[0]?.id||null;persist();renderStage();renderInspector();});
+    host.append(remove);
+  };
+  const add=(type)=>{
+    if(scene.length>=24){$("visual-status").textContent="This scene has reached the 24 element limit.";return;}
+    const defaults={heading:{text:"Your Game",color:"#f4f1fa",size:32},text:{text:"A little description",color:"#aaa6b7",size:14},button:{text:"TAP ME",color:"#21182f",size:14,action:"increment-score"},score:{text:"0",color:"#f4f1fa",size:30},emoji:{text:"⭐",color:"#ffffff",size:68}};
+    const item={id:"item-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6),type,...defaults[type]};
+    scene.push(item);selected=item.id;persist();renderStage();renderInspector();$("visual-status").textContent=VISUAL_PALETTE.find(x=>x.type===type).label+" added.";
+  };
+  $("visual-palette").replaceChildren();
+  for(const option of VISUAL_PALETTE){
+    const button=document.createElement("button");button.type="button";button.className="visual-add";
+    const glyph=document.createElement("b");glyph.textContent=option.glyph;
+    const label=document.createElement("span");label.textContent=option.label;
+    button.append(glyph,label);button.addEventListener("click",()=>add(option.type));$("visual-palette").append(button);
+  }
+  $("visual-clear").addEventListener("click",()=>{if(!confirm("Clear every element from this scene?"))return;scene=[];selected=null;persist();renderStage();renderInspector();});
+  $("visual-reset").addEventListener("click",()=>{scene=normalizeVisualScene(null);selected=scene[0].id;persist();renderStage();renderInspector();});
+  $("visual-generate").addEventListener("click",()=>{
+    const project=buildVisualGameProject(fields.title.value,scene);
+    fields.html.value=project.html;fields.css.value=project.css;fields.js.value=project.js;
+    fields.html.dispatchEvent(new Event("input",{bubbles:true}));fields.css.dispatchEvent(new Event("input",{bubbles:true}));fields.js.dispatchEvent(new Event("input",{bubbles:true}));
+    save();validate();preview();
+    $("studio-save-status").textContent="Visual scene converted to editable code";
+    $("visual-status").textContent="Code generated. Switch to Code Editor to inspect or export it.";
+  });
+  renderStage();renderInspector();
+}
+
 export function setupGameStudio() {
   const $ = id => document.getElementById(id);
   const fields = { title:$("studio-title"), html:$("studio-html"), css:$("studio-css"), js:$("studio-js") };
@@ -122,5 +249,6 @@ export function setupGameStudio() {
     fields.title.value="Tap Garden"; fields.html.value=STARTER_HTML; fields.css.value=STARTER_CSS; fields.js.value=STARTER_JS;
     save(); preview(); validate();
   });
+  setupVisualBuilder(fields, save, preview, validate);
   preview(); validate(); save();
 }
