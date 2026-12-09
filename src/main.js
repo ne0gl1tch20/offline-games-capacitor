@@ -162,7 +162,8 @@ function renderCatalog() {
     status.textContent = current ? "ON THIS DEVICE · v" + game.version : "DOWNLOAD · " + (game.files.length + " FILE" + (game.files.length === 1 ? "" : "S"));
     copy.append(tag, title, desc, status);
     const action = document.createElement("button"); action.className = "catalog-action";
-    action.textContent = current ? "PLAY" : "GET GAME";
+    action.textContent = current ? "PLAY" : (navigator.onLine ? "GET GAME" : "NEEDS WIFI");
+    action.disabled = !current && !navigator.onLine;
     action.addEventListener("click", async () => {
       action.disabled = true;
       try {
@@ -203,6 +204,8 @@ $("arcade-back").addEventListener("click", () => { if (unmountArcade) unmountArc
 $("webplay-back").addEventListener("click", () => { $("webplay-frame").srcdoc = ""; showView("home"); });
 $("sync-webplay").addEventListener("click", syncWebPlayNow);
 window.addEventListener("online", refreshWebPlayStatus);
+window.addEventListener("online", refreshCatalog);
+window.addEventListener("offline", refreshCatalog);
 $("back-home").addEventListener("click", () => showView("home"));
 $("open-settings").addEventListener("click", () => showView("settings"));
 $("game-settings").addEventListener("click", () => showView("settings"));
