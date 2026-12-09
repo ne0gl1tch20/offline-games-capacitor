@@ -5,7 +5,8 @@ import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { newGame, move } from "./game.js";
 import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.js";
 import { mountArcadeGame } from "./arcade-games.js";
-import { loadCatalog, getInstalledGames, installGame, getInstalledGameDocument } from "./game-library.js";
+import { loadCatalog, getInstalledGames, getImportedGames, installGame, getInstalledGameDocument } from "./game-library.js";
+import { importGameArchive } from "./game-import.js";
 const $ = id => document.getElementById(id);
 const STORE = "arcade-pocket-v1";
 let saved = {};
@@ -159,15 +160,16 @@ function renderCatalog() {
     const desc = document.createElement("p"); desc.textContent = game.description || "A small game for offline play.";
     const status = document.createElement("small"); status.className = "catalog-version";
     const current = installed[game.id]?.version === game.version;
-    status.textContent = current ? "ON THIS DEVICE · v" + game.version : "DOWNLOAD · " + (game.files.length + " FILE" + (game.files.length === 1 ? "" : "S"));
+    const imported = game.source === "imported";
+    status.textContent = current ? (imported ? "IMPORTED · ON THIS DEVICE" : "ON THIS DEVICE · v" + game.version) : (imported ? "IMPORT NEEDS REPAIR" : "DOWNLOAD · " + (game.files.length + " FILE" + (game.files.length === 1 ? "" : "S")));
     copy.append(tag, title, desc, status);
     const action = document.createElement("button"); action.className = "catalog-action";
-    action.textContent = current ? "PLAY" : (navigator.onLine ? "GET GAME" : "NEEDS WIFI");
-    action.disabled = !current && !navigator.onLine;
+    action.textContent = current ? "PLAY" : (imported ? "MISSING" : (navigator.onLine ? "GET GAME" : "NEEDS WIFI"));
+    action.disabled = imported && !current || !current && !navigator.onLine;
     action.addEventListener("click", async () => {
       action.disabled = true;
       try {
-        if (!current) {
+        if (!current && !imported) {
           action.textContent = "CHECKING…";
           await installGame(game, progress => {
             if (progress.stage === "download") action.textContent = "DOWNLOADING " + progress.current + "/" + progress.total;
@@ -188,15 +190,38 @@ function renderCatalog() {
 }
 async function refreshCatalog() {
   const status = $("catalog-status");
+  const imported = getImportedGames();
   try {
-    const catalog = await loadCatalog(); catalogGames = catalog.games;
-    status.textContent = catalog.source === "online" ? "GAME SHELF" : "SAVED CATALOG";
-    renderCatalog();
+    const catalog = await loadCatalog();
+    catalogGames = [...catalog.games, ...imported];
+    status.textContent = imported.length ? "YOUR GAMES" : (catalog.source === "online" ? "GAME SHELF" : "SAVED CATALOG");
   } catch (error) {
-    status.textContent = "OFFLINE";
-    $("catalog-list").textContent = "Connect to load the game shelf for the first time.";
+    catalogGames = imported;
+    status.textContent = imported.length ? "LOCAL GAMES" : "OFFLINE";
   }
+  renderCatalog();
 }
+$("import-game-button").addEventListener("click", () => $("game-zip-input").click());
+$("game-zip-input").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const button = $("import-game-button"), status = $("import-status");
+  button.disabled = true; button.textContent = "IMPORTING…";
+  status.textContent = "Opening ZIP and checking its contents…";
+  try {
+    const game = await importGameArchive(file, progress => {
+      if (progress.stage === "verifying") status.textContent = "Checking " + progress.current + "/" + progress.total + " · " + progress.file;
+      else if (progress.stage === "reading") status.textContent = "Reading project archive…";
+    });
+    status.textContent = game.title + " is installed and ready to play offline.";
+    await refreshCatalog();
+  } catch (error) {
+    status.textContent = error.message || "This game ZIP could not be imported.";
+  } finally {
+    button.disabled = false; button.textContent = "＋ IMPORT ZIP";
+    event.target.value = "";
+  }
+});
 $("downloaded-game-back").addEventListener("click", () => { $("downloaded-game-frame").srcdoc = ""; showView("home"); });
 
 $("launch-hex").addEventListener("click", () => launchArcade("hex-tiles"));
