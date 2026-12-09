@@ -30,8 +30,16 @@ export async function syncWebPlay(onProgress = () => {}) {
   const response = await fetch(MANIFEST_URL, { cache: "no-store" });
   if (!response.ok) throw new Error(`Manifest request failed (${response.status}).`);
   const manifest = await response.json();
-  if (manifest.schemaVersion !== 1 || typeof manifest.version !== "string" || !Array.isArray(manifest.files) || !manifest.files.length) {
+  if (manifest.schemaVersion !== 1 || typeof manifest.version !== "string" || !/^[a-zA-Z0-9._-]{1,64}$/.test(manifest.version) || !Array.isArray(manifest.files) || !manifest.files.length || manifest.files.length > 50) {
     throw new Error("The Web Play manifest is invalid.");
+  }
+  const seenPaths = new Set();
+  for (const file of manifest.files) {
+    if (typeof file.path !== "string" || file.path.includes("..") || file.path.startsWith("/") || !/^[a-zA-Z0-9._-]+$/.test(file.path) || seenPaths.has(file.path)) {
+      throw new Error("The Web Play manifest contains an unsafe or duplicate file path.");
+    }
+    if (!/^[a-f0-9]{64}$/i.test(file.sha256 || "")) throw new Error("A file is missing its SHA-256 digest.");
+    seenPaths.add(file.path);
   }
   const old = await activeRecord();
   if (old?.version === manifest.version) {
