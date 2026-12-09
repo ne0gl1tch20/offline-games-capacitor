@@ -122,19 +122,21 @@ function resolveAssetPath(fromPath, reference, assets) {
   if (!assets.has(path)) throw new Error("A game asset is missing from its package: " + path);
   return path;
 }
-function rewriteCss(css, fromPath, assets) {
-  return css.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (whole, quote, ref) => {
-    if (/^(data:|blob:|https?:|\/\/|#)/i.test(ref.trim())) return whole;
+function rewriteCss(css, fromPath, assets, imported = new Set()) {
+  let output = css.replace(/@import\\s+(?:url\\()?\\s*(['"]?)(.*?)\\1\\s*\\)?\\s*;/gi, (whole, quote, ref) => {
+    const path = resolveAssetPath(fromPath, ref, assets);
+    if (!path) throw new Error("Remote CSS imports are not allowed in downloaded games.");
+    if (imported.has(path)) throw new Error("A CSS import cycle was found in this game package.");
+    const asset = assets.get(path);
+    if (!asset.text || asset.mime !== "text/css") throw new Error("A CSS import must point to a CSS file.");
+    const next = new Set(imported); next.add(path);
+    return rewriteCss(asset.text, path, assets, next);
+  });
+  return output.replace(/url\\(\\s*(['"]?)(.*?)\\1\\s*\\)/gi, (whole, quote, ref) => {
+    if (/^(data:|blob:|https?:|\\/\\/|#)/i.test(ref.trim())) return whole;
     const path = resolveAssetPath(fromPath, ref, assets);
     if (!path) return whole;
     return "url('" + assets.get(path).dataUrl + "')";
-  }).replace(/@import\s+(?:url\()?\s*(['"])(.*?)\1\s*\)?\s*;/gi, (whole, quote, ref) => {
-    if (/^(data:|https?:|\/\/)/i.test(ref.trim())) return "";
-    const path = resolveAssetPath(fromPath, ref, assets);
-    if (!path) return "";
-    const asset = assets.get(path);
-    if (!asset.mime.startsWith("text/css")) throw new Error("A CSS import must point to a CSS file.");
-    return "@import url('" + asset.dataUrl + "');";
   });
 }
 export async function getInstalledGameDocument(game) {
@@ -179,6 +181,17 @@ export async function getInstalledGameDocument(game) {
     const path = resolveAssetPath(game.entry, value, assets);
     if (!path) { if (/^(https?:|\/\/)/i.test(value)) throw new Error("Remote media is not allowed in downloaded games."); continue; }
     node.setAttribute(attr, assets.get(path).dataUrl);
+  }
+  for (const node of documentData.querySelectorAll("[style]")) node.setAttribute("style", rewriteCss(node.getAttribute("style"), game.entry, assets));
+  for (const link of documentData.querySelectorAll('link[rel~="icon"][href]')) {
+    const path = resolveAssetPath(game.entry, link.getAttribute("href"), assets);
+    if (path) link.setAttribute("href", assets.get(path).dataUrl);
+  }
+  for (const node of documentData.querySelectorAll("a[href]")) {
+    const href = node.getAttribute("href");
+    if (!href || href.startsWith("#") || /^(https?:|mailto:|tel:|data:|blob:|\\/\\/)/i.test(href)) continue;
+    const path = resolveAssetPath(game.entry, href, assets);
+    if (path) node.setAttribute("href", assets.get(path).dataUrl);
   }
   for (const node of documentData.querySelectorAll("[srcset]")) {
     const entries = node.getAttribute("srcset").split(",").map(item => item.trim().split(/\s+/, 2));
