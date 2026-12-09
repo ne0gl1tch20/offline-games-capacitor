@@ -86,7 +86,9 @@ export function setupGameStudio() {
   const preview = () => {
     const value = read();
     const safe = validateGameProject(value);
-    $("studio-preview-frame").srcdoc = safe.valid ? value.html.replace(/<head([^>]*)>/i, '<head$1><style>' + value.css.replace(/<\\/style/gi,"<\\/style") + '</style>') : "<!doctype html><meta name='viewport' content='width=device-width'><body style='font:16px system-ui;background:#171820;color:#eee;padding:24px'><h2>Preview needs a fix</h2><p>" + safe.errors.map(e=>e.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))).join("</p><p>") + "</p></body>";
+    const inlineJs = value.js.replace(/<\\/script/gi, "<\\\\/script");
+    const previewHtml = value.html.replace(/<head([^>]*)>/i, '<head$1><style>' + value.css.replace(/<\\/style/gi,"<\\\\/style") + '</style>').replace(/<script[^>]+src=["']game\\.js["'][^>]*><\\/script>/i, "<script>" + inlineJs + "</script>");
+    $("studio-preview-frame").srcdoc = safe.valid ? previewHtml : "<!doctype html><meta name='viewport' content='width=device-width'><body style='font:16px system-ui;background:#171820;color:#eee;padding:24px'><h2>Preview needs a fix</h2><p>" + safe.errors.map(e=>e.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))).join("</p><p>") + "</p></body>";
   };
   const validate = () => {
     const result = validateGameProject(read());
