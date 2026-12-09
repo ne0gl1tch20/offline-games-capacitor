@@ -17,6 +17,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
       - run: npm install
       - run: npm test
       - run: npm run build
@@ -31,7 +32,13 @@ jobs:
       - name: Sync native project
         run: npx cap sync android
       - name: Build debug APK
-        run: cd android && ./gradlew assembleDebug
+        run: |
+          cd android
+          for attempt in 1 2 3; do
+            ./gradlew assembleDebug && exit 0
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
