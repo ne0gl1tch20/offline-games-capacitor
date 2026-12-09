@@ -67,12 +67,16 @@ export async function importGameArchive(file, onProgress = () => {}) {
   const compressed = new Uint8Array(await file.arrayBuffer());
   let metadata = null, extracted;
   const accepted = [];
-  let preflightTotal = 0, preflightFiles = 0;
+  let preflightTotal = 0, preflightFiles = 0, archiveEntries = 0;
   try {
     extracted = unzipSync(compressed, {
       filter(entry) {
-        if (entry.name.endsWith("/")) return false;
-        if (!isSafeArchivePath(entry.name)) throw new Error("Unsafe path in ZIP: " + entry.name);
+        archiveEntries++;
+        if (archiveEntries > MAX_FILES + 64) throw new Error("The ZIP contains too many directory or file entries.");
+        const isDirectory = entry.name.endsWith("/");
+        const path = isDirectory ? entry.name.slice(0, -1) : entry.name;
+        if (!isSafeArchivePath(path)) throw new Error("Unsafe path in ZIP: " + entry.name);
+        if (isDirectory) return false;
         const size = Number(entry.originalSize);
         if (!Number.isSafeInteger(size) || size < 0 || size > MAX_FILE_BYTES) throw new Error("Each game file must be 5 MB or smaller: " + entry.name);
         if (entry.flag & 1) throw new Error("Encrypted ZIP files are not supported.");
