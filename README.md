@@ -77,4 +77,4 @@ The starter format uses one HTML entry, one stylesheet, and one classic JavaScri
 
 Pocket Studio also includes a touch-first visual scene builder. Add headings, text, buttons, score counters, and emoji art to a portrait game canvas; select an element to edit its text, color, and size. Buttons can be wired to simple built-in actions: increment the score, change the background, or change their label. The scene is saved locally on the device.
 
-Choose **Generate Code** to convert the scene into normal editable HTML, CSS, and JavaScript. From the Code Editor you can inspect the generated source, preview it, validate it, and export the standard installable ZIP. The visual builder is intentionally a starter-level scene composer, not a full drag-and-drop game engine yet.
+Choose **Generate Code** to convert the scene into normal editable HTML, CSS, and JavaScript. From the Code Editor you can inspect the generated source, preview it, validate it, and export the standard installable ZIP. An empty scene is allowed when starting from a blank screen. The visual builder is intentionally a starter-level scene composer, not a full drag-and-drop game engine yet.
