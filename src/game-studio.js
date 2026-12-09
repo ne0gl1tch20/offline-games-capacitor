@@ -83,7 +83,7 @@ const VISUAL_PALETTE = [
 ];
 const escapeHTML = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function normalizeVisualScene(scene) {
-  if (!Array.isArray(scene) || scene.length < 1 || scene.length > 24) return VISUAL_STARTER.map(item=>({...item}));
+  if (!Array.isArray(scene) || scene.length > 24) return VISUAL_STARTER.map(item=>({...item}));
   const ids=new Set(), allowed=new Set(VISUAL_PALETTE.map(x=>x.type));
   const normalized=[];
   for(const item of scene){
@@ -96,7 +96,7 @@ export function normalizeVisualScene(scene) {
       action:item.type==="button" && ["none","increment-score","change-color","change-text"].includes(item.action)?item.action:"none"
     });
   }
-  return normalized.length ? normalized : VISUAL_STARTER.map(item=>({...item}));
+  return normalized;
 }
 export function buildVisualGameProject(title, scene) {
   const items=normalizeVisualScene(scene);
