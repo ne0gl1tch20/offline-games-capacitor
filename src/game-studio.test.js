@@ -67,6 +67,7 @@ test("visual builder exports referenced local image assets without remote depend
   assert.equal(validateGameProject(project).valid,true);
   assert.ok(project.html.includes('src="'+asset.data+'"'));
   assert.ok(project.html.includes('alt="Star art"'));
+  assert.ok(project.html.includes('style="width:120px"'));
   assert.equal(normalizeVisualScene(scene)[0].assetId,"asset-a");
 });
 test("visual scene allows a deliberately blank canvas",()=>{
