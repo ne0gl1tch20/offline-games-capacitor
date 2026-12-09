@@ -189,7 +189,7 @@ export async function getInstalledGameDocument(game) {
   }
   for (const node of documentData.querySelectorAll("a[href]")) {
     const href = node.getAttribute("href");
-    if (!href || href.startsWith("#") || /^(https?:|mailto:|tel:|data:|blob:|\\/\\/)/i.test(href)) continue;
+    if (!href || href.startsWith("#") || /^(https?:|mailto:|tel:|data:|blob:|\/\/)/i.test(href)) continue;
     const path = resolveAssetPath(game.entry, href, assets);
     if (path) node.setAttribute("href", assets.get(path).dataUrl);
   }
