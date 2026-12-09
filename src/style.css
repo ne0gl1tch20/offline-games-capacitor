@@ -189,3 +189,44 @@ html, body, #app {
 .import-status{margin:-5px 0 12px;color:var(--muted);font-size:10px;line-height:1.5}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:440px){.shelf-actions{gap:7px}.import-game-button{padding:8px 9px;font-size:8px}.shelf-actions .count{font-size:8px}}
+
+
+/* Pocket Studio */
+.studio-open-button,.studio-primary,.studio-secondary{border-radius:9px;padding:9px 11px;font:700 9px 'DM Mono',monospace;letter-spacing:.5px;white-space:nowrap}
+.studio-open-button{border:1px solid #a78bfa;background:#a78bfa;color:#21182f}
+.studio-primary{border:1px solid var(--accent);background:var(--accent);color:#21182f}
+.studio-secondary{border:1px solid var(--line);background:#ffffff08;color:#d5d2df}
+.studio-local{font:9px 'DM Mono',monospace;color:#91d7b6}
+#studio-view{overflow:hidden;gap:0}
+.studio-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 22px;scrollbar-width:thin}
+.studio-intro{padding:23px 0 17px}
+.studio-intro .eyebrow{margin-bottom:8px}
+.studio-intro h1{font-size:clamp(34px,8vw,49px);letter-spacing:-2.5px;margin:0}
+.studio-intro h1 em{font-style:normal;color:var(--accent)}
+.studio-intro>p:last-child{max-width:520px;color:var(--muted);font-size:11px;line-height:1.6;margin:9px 0 0}
+.studio-field{display:grid;gap:7px;color:var(--accent);font:600 9px 'DM Mono',monospace;letter-spacing:1px;min-width:0}
+.studio-name{margin:8px 0 13px}
+.studio-field input,.studio-field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#191a22;color:#f5f4f7;padding:12px;font:12px system-ui;letter-spacing:0;outline:none}
+.studio-field input:focus,.studio-field textarea:focus{border-color:var(--accent)}
+.studio-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.studio-validation{padding:11px 13px;margin:10px 0 15px;border:1px solid var(--line);border-radius:11px;background:#ffffff05;font-size:10px;line-height:1.5;color:var(--muted)}
+.studio-validation strong{display:block;font:700 9px 'DM Mono',monospace;letter-spacing:1px;margin-bottom:4px}
+.studio-validation .valid{color:#8bd7b3}.studio-validation .invalid{color:#ff9c9c}
+.studio-validation p{margin:3px 0}
+.studio-editor-grid{display:grid;gap:13px}
+.studio-field small{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:0}
+.studio-field textarea{min-height:190px;resize:vertical;font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+.studio-preview-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:23px 0 10px}
+.studio-preview-head .eyebrow{font-size:8px;margin:0 0 4px}
+.studio-preview-head b{font-size:13px}
+.studio-preview-head>span{font-size:9px;color:var(--muted);text-align:right}
+.studio-preview-shell{height:340px;max-height:48dvh;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#11131a}
+.studio-preview-shell iframe{width:100%;height:100%;border:0;background:#11131a}
+.studio-export-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;margin-top:15px;border:1px solid #51446b;border-radius:13px;background:linear-gradient(110deg,#29213d,#1c1a25)}
+.studio-export-row>div{min-width:0}
+.studio-export-row b{display:block;font-size:12px}
+.studio-export-row small{display:block;color:var(--muted);font-size:9px;line-height:1.45;margin-top:4px}
+.studio-export-status{font-size:10px;line-height:1.5;color:var(--muted)}
+@media(min-width:700px){.studio-editor-grid{grid-template-columns:1fr 1fr}.studio-field:first-child{grid-column:1/-1}.studio-preview-shell{height:420px}}
+@media(max-width:440px){.shelf-actions{gap:5px}.studio-open-button,.import-game-button{padding:8px 8px;font-size:8px}.studio-toolbar button{flex:1}.studio-export-row{align-items:flex-start;flex-direction:column}.studio-export-row button{width:100%}.studio-preview-shell{height:310px}}
+@media(prefers-reduced-motion:reduce){.studio-open-button,.studio-primary,.studio-secondary{transition:none}}
