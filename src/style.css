@@ -168,3 +168,14 @@ html, body, #app {
 @media(max-width:440px){.catalog-card{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:11px}.catalog-art{width:48px;height:48px}.catalog-action{padding:8px}}
 @media(prefers-reduced-motion:reduce){#home-view.active,#settings-view.active,#game-view.active,#arcade-game-view.active,#downloaded-game-view.active,#webplay-view.active,.catalog-card,.hero-art .orb,.catalog-loading span{animation:none!important}}
 .reduced-motion .hero-art .orb{animation:none!important}
+
+
+.settings-panel{animation:panel-arrive .32s cubic-bezier(.2,.7,.2,1) both}
+.settings-panel:nth-of-type(2){animation-delay:.035s}.settings-panel:nth-of-type(3){animation-delay:.07s}.settings-panel:nth-of-type(4){animation-delay:.105s}
+@keyframes panel-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.game-heading,.game-toolbar,.board-wrap,.game-hint,.game-bottom{animation:game-part .28s cubic-bezier(.2,.7,.2,1) both}
+.game-toolbar{animation-delay:.035s}.board-wrap{animation-delay:.07s}.game-hint{animation-delay:.1s}.game-bottom{animation-delay:.13s}
+@keyframes game-part{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.swatch{transition:transform .18s ease,outline-color .18s ease}.swatch:active{transform:scale(.86)}
+.switch span,.switch span:before{transition:background .2s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
+.reduced-motion .settings-panel,.reduced-motion .game-heading,.reduced-motion .game-toolbar,.reduced-motion .board-wrap,.reduced-motion .game-hint,.reduced-motion .game-bottom{animation:none!important}
