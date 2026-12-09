@@ -27,7 +27,7 @@
         <div class="section-head discover-head"><div><p class="eyebrow">BUILT IN</p><h2>Quick picks</h2></div></div>
         <div class="coming-grid"><button class="coming-card" id="launch-orbit"><span>✳</span><b>Orbit Dash</b><small>Arcade · Endless runner</small><i>PLAY ↗</i></button><button class="coming-card" id="launch-hex"><span>⬡</span><b>Hex Tiles</b><small>Puzzle · Merge and match</small><i>PLAY ↗</i></button></div>
         <button class="webplay-launch" id="launch-webplay"><span>WEB PLAY</span><b>Play the synced browser build ↗</b><small id="home-sync-status">Sync the latest web game assets from GitHub.</small></button>
-        <div class="section-head discover-head"><div><p class="eyebrow">THE GAME SHELF</p><h2>Find your next game</h2></div><div class="shelf-actions"><span class="count" id="catalog-status">LOADING</span><button class="import-game-button" id="import-game-button" type="button">＋ IMPORT ZIP</button></div></div>
+        <div class="section-head discover-head"><div><p class="eyebrow">THE GAME SHELF</p><h2>Find your next game</h2></div><div class="shelf-actions"><span class="count" id="catalog-status">LOADING</span><button class="studio-open-button" id="open-studio" type="button">＋ CREATE</button><button class="import-game-button" id="import-game-button" type="button">IMPORT ZIP</button></div></div>
         <input id="game-zip-input" class="visually-hidden" type="file" accept=".zip,application/zip,application/x-zip-compressed">
         <p class="import-status" id="import-status" role="status">Bring a small HTML game project. Imports work offline.</p>
         <div id="catalog-list" class="catalog-list"><div class="catalog-loading"><span></span>Finding games for your pocket…</div></div>
@@ -47,6 +47,24 @@
         <div class="game-nav"><button class="back-btn" id="webplay-back">← <span>Library</span></button><span class="game-nav-title">Web Play · 2048</span><span class="webplay-version" id="webplay-version"></span></div>
         <div class="webplay-error hidden" id="webplay-error" role="status"></div>
         <iframe id="webplay-frame" class="webplay-frame" title="Synced 2048 Web Play" sandbox="allow-scripts"></iframe>
+      </section>
+      <section id="studio-view" class="view">
+        <div class="game-nav"><button class="back-btn" id="studio-back">← <span>Library</span></button><span class="game-nav-title">Pocket Studio</span><span class="studio-local">ON DEVICE</span></div>
+        <div class="studio-scroll">
+          <div class="studio-intro"><p class="eyebrow">MAKE SOMETHING PLAYABLE</p><h1>Game <em>Studio.</em></h1><p>Build a tiny HTML game, test it here, then export an installable ZIP. Your draft stays on this device.</p></div>
+          <label class="studio-field studio-name">GAME TITLE<input id="studio-title" maxlength="60" autocomplete="off" spellcheck="false"></label>
+          <div class="studio-toolbar"><button id="studio-preview" class="studio-primary">PREVIEW</button><button id="studio-validate" class="studio-secondary">CHECK PROJECT</button><button id="studio-reset" class="studio-secondary">RESET STARTER</button></div>
+          <div id="studio-validation" class="studio-validation" role="status"></div>
+          <div class="studio-editor-grid">
+            <label class="studio-field">HTML <small>index.html</small><textarea id="studio-html" spellcheck="false" autocapitalize="off"></textarea></label>
+            <label class="studio-field">CSS <small>style.css</small><textarea id="studio-css" spellcheck="false" autocapitalize="off"></textarea></label>
+            <label class="studio-field">JAVASCRIPT <small>game.js</small><textarea id="studio-js" spellcheck="false" autocapitalize="off"></textarea></label>
+          </div>
+          <div class="studio-preview-head"><div><p class="eyebrow">LIVE TEST AREA</p><b>Your game preview</b></div><span id="studio-save-status">Draft saved on this device</span></div>
+          <div class="studio-preview-shell"><iframe id="studio-preview-frame" title="Game project preview" sandbox="allow-scripts"></iframe></div>
+          <div class="studio-export-row"><div><b>Ready to take it out?</b><small>Export ZIP, then import it from the Game Shelf.</small></div><button id="studio-export" class="studio-primary">EXPORT ZIP ↓</button></div>
+          <p class="studio-export-status" id="studio-export-status" role="status">Your project is stored locally. No account or server needed.</p>
+        </div>
       </section>
       <section id="settings-view" class="view">
         <div class="game-nav"><button class="back-btn" id="settings-back">← <span>Library</span></button><span class="game-nav-title">Settings</span><span></span></div>
