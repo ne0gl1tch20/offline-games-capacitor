@@ -77,7 +77,7 @@ async function syncWebPlayNow() {
   const button = $("sync-webplay");
   button.disabled = true; button.textContent = "SYNCING…";
   $("webplay-sync-status").textContent = "Checking the GitHub manifest…";
-  let finalMessage = "";
+  let finalMessage = "", syncFailed = false;
   try {
     const result = await syncWebPlay(progress => {
       if (progress.stage === "downloading") $("webplay-sync-status").textContent = `Verifying ${progress.current}/${progress.total}: ${progress.file}`;
@@ -85,12 +85,13 @@ async function syncWebPlayNow() {
     });
     finalMessage = result.unchanged ? `Already up to date · v${result.version}` : `Synced and verified · v${result.version}`;
   } catch (error) {
+    syncFailed = true;
     finalMessage = error.message || "Sync failed. The previous version remains available.";
   } finally {
     button.disabled = false; button.textContent = "SYNC NOW";
     try {
       const status = await getWebPlayStatus();
-      $("webplay-sync-status").textContent = status.ready && finalMessage.includes("failed")
+      $("webplay-sync-status").textContent = status.ready && syncFailed
         ? `${finalMessage} Previous version ${status.version} remains active.`
         : finalMessage;
       $("home-sync-status").textContent = status.ready ? `Offline copy ready · v${status.version}` : "Web Play has not been synced on this device.";
