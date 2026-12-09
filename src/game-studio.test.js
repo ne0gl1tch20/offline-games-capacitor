@@ -39,8 +39,8 @@ test("visual scene generator creates a valid import-ready game project",()=>{
   ];
   const project=buildVisualGameProject("Visual Test",scene);
   assert.equal(validateGameProject(project).valid,true);
-  assert.match(project.html,/<script src="game\\.js"><\\/script>/);
-  assert.match(project.html,/color:#80b8ff/);
+  assert.ok(project.html.includes('<script src="game.js"></script>'));
+  assert.ok(project.html.includes("color:#80b8ff"));
   assert.match(project.js,/score\+\+/);
 });
 test("visual scene normalization clamps unsafe values and removes unknown elements",()=>{
