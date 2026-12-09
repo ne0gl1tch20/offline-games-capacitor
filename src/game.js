@@ -10,13 +10,11 @@ export function spawnTile(board, random = Math.random) {
 }
 export function newGame(random = Math.random) {
   const board = emptyBoard();
-  spawnTile(board, random);
-  spawnTile(board, random);
+  spawnTile(board, random); spawnTile(board, random);
   return { board, score: 0, over: false, won: false };
 }
 function collapse(line) {
-  const values = line.filter(Boolean);
-  const out = []; let gained = 0;
+  const values = line.filter(Boolean), out = []; let gained = 0;
   for (let i = 0; i < values.length; i++) {
     if (values[i] === values[i + 1]) { const merged = values[i] * 2; out.push(merged); gained += merged; i++; }
     else out.push(values[i]);
@@ -24,9 +22,13 @@ function collapse(line) {
   while (out.length < SIZE) out.push(0);
   return { line: out, gained };
 }
+function hasMoves(board) {
+  return board.some(row => row.includes(0)) || board.some((row, r) => row.some((v, c) =>
+    (c < SIZE - 1 && v === row[c + 1]) || (r < SIZE - 1 && v === board[r + 1][c])));
+}
 export function move(state, direction, random = Math.random) {
-  const before = JSON.stringify(state.board);
-  const board = state.board.map(row => [...row]);
+  if (!["left", "right", "up", "down"].includes(direction)) throw new Error("Unknown move direction");
+  const before = JSON.stringify(state.board), board = state.board.map(row => [...row]);
   let gained = 0;
   for (let i = 0; i < SIZE; i++) {
     let line = direction === "left" || direction === "right" ? [...board[i]] : board.map(row => row[i]);
@@ -36,10 +38,8 @@ export function move(state, direction, random = Math.random) {
     if (direction === "left" || direction === "right") board[i] = line;
     else line.forEach((v, r) => { board[r][i] = v; });
   }
-  if (JSON.stringify(board) === before) return { ...state, moved: false };
+  if (JSON.stringify(board) === before) return { ...state, over: state.over || !hasMoves(board), moved: false };
   spawnTile(board, random);
   const won = state.won || board.some(row => row.includes(2048));
-  const canMove = board.some(row => row.includes(0)) || board.some((row, r) => row.some((v, c) => (c < 3 && v === row[c + 1]) || (r < 3 && v === board[r + 1][c])));
-  return { board, score: state.score + gained, won, over: !canMove, moved: true, gained };
+  return { board, score: state.score + gained, won, over: !hasMoves(board), moved: true, gained };
 }
-export function canUndo(a, b) { return Boolean(a && b && JSON.stringify(a.board) !== JSON.stringify(b.board) || a && b && a.score !== b.score); }
