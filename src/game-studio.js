@@ -146,7 +146,12 @@ function setupVisualBuilder(fields, save, preview, validate) {
   };
   visualTab.addEventListener("click",()=>setMode("visual"));
   codeTab.addEventListener("click",()=>setMode("code"));
-  const sceneKey="arcade-pocket-visual-scene-v1";
+  const sceneKey="arcade-pocket-visual-scene-v1", assetsKey="arcade-pocket-visual-assets-v1";
+  let assets=[];
+  try {
+    const stored=JSON.parse(localStorage.getItem(assetsKey)||"[]");
+    if(Array.isArray(stored)) assets=stored.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.data==="string"&&x.data.length<=720000&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(x.data)).slice(0,6);
+  } catch {}
   let scene;
   try{scene=normalizeVisualScene(JSON.parse(localStorage.getItem(sceneKey)||"null"));}catch{scene=normalizeVisualScene(null);}
   let selected=scene[0]?.id||null;
@@ -155,20 +160,44 @@ function setupVisualBuilder(fields, save, preview, validate) {
     try{localStorage.setItem(sceneKey,JSON.stringify(scene));$("studio-save-status").textContent="Visual scene saved on this device";}
     catch{$("studio-save-status").textContent="Could not save visual scene";}
   };
+  const persistAssets=()=>{
+    try{localStorage.setItem(assetsKey,JSON.stringify(assets));}
+    catch{$("visual-status").textContent="Asset storage is full. Remove an image and try again.";}
+  };
   const renderStage=()=>{
     const stage=$("visual-stage");stage.replaceChildren();
     for(const item of scene){
-      const el=document.createElement(item.type==="heading"?"h2":item.type==="text"?"p":item.type==="button"?"button":"div");
+      const tag=item.type==="heading"?"h2":item.type==="text"?"p":item.type==="button"?"button":item.type==="image"?"img":"div";
+      const el=document.createElement(tag);
       el.className="visual-object"+(item.id===selected?" selected":"")+" visual-"+item.type;
-      el.textContent=item.type==="score"?item.text:item.text;
-      el.style.color=item.color;el.style.fontSize=item.size+"px";
+      if(item.type==="image"){
+        const asset=assets.find(x=>x.id===item.assetId);
+        if(asset){el.src=asset.data;el.alt=item.text;el.style.width=item.size+"px";}
+        else el.alt="Missing image: "+item.text;
+      } else el.textContent=item.text;
+      el.style.color=item.color;
+      if(item.type!=="image")el.style.fontSize=item.size+"px";
       if(item.type==="button")el.type="button";
       el.setAttribute("aria-label","Select "+item.type+" element");
       el.addEventListener("click",event=>{event.stopPropagation();selected=item.id;renderStage();renderInspector();});
       stage.append(el);
     }
-    if(!scene.length){const p=document.createElement("p");p.textContent="Add an element from the left panel.";stage.append(p);}
+    if(!scene.length){const p=document.createElement("p");p.textContent="Blank canvas. Add an element from the toolbox.";stage.append(p);}
     $("visual-count").textContent=scene.length+" / 24 ELEMENTS";
+  };
+  const renderAssets=()=>{
+    const host=$("visual-assets");host.replaceChildren();
+    if(!assets.length){const empty=document.createElement("span");empty.textContent="No images yet. Add a PNG, JPG, WebP or GIF.";host.append(empty);return;}
+    for(const asset of assets){
+      const row=document.createElement("div");row.className="visual-asset-row";
+      const img=document.createElement("img");img.src=asset.data;img.alt=""; 
+      const name=document.createElement("span");name.textContent=asset.name;
+      const addButton=document.createElement("button");addButton.type="button";addButton.textContent="ADD";
+      addButton.addEventListener("click",()=>addImageToScene(asset));
+      const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+asset.name);
+      remove.addEventListener("click",()=>{assets=assets.filter(x=>x.id!==asset.id);persistAssets();renderAssets();renderStage();});
+      row.append(img,name,addButton,remove);host.append(row);
+    }
   };
   const renderInspector=()=>{
     const host=$("visual-inspector");host.replaceChildren();
@@ -180,9 +209,9 @@ function setupVisualBuilder(fields, save, preview, validate) {
       input.addEventListener("input",()=>{change(input.value);persist();renderStage();});
       wrap.append(input);host.append(wrap);
     };
-    field("TEXT / LABEL","text",item.text,value=>item.text=value);
-    field("COLOR","color",item.color,value=>item.color=value);
-    field("SIZE","number",item.size,value=>item.size=Math.max(10,Math.min(88,Number(value)||16)));
+    field(item.type==="image"?"ALT TEXT":"TEXT / LABEL","text",item.text,value=>item.text=value);
+    if(item.type!=="image")field("COLOR","color",item.color,value=>item.color=value);
+    field(item.type==="image"?"WIDTH (PX)":"SIZE","number",item.size,value=>item.size=Math.max(10,Math.min(item.type==="image"?320:88,Number(value)||16)));
     if(item.type==="button"){
       const wrap=document.createElement("label");wrap.className="visual-control";wrap.textContent="ON TAP";
       const select=document.createElement("select");
@@ -196,32 +225,58 @@ function setupVisualBuilder(fields, save, preview, validate) {
     remove.addEventListener("click",()=>{scene=scene.filter(x=>x.id!==item.id);selected=scene[0]?.id||null;persist();renderStage();renderInspector();});
     host.append(remove);
   };
-  const add=(type)=>{
+  const add=(type,extra={})=>{
     if(scene.length>=24){$("visual-status").textContent="This scene has reached the 24 element limit.";return;}
-    const defaults={heading:{text:"Your Game",color:"#f4f1fa",size:32},text:{text:"A little description",color:"#aaa6b7",size:14},button:{text:"TAP ME",color:"#21182f",size:14,action:"increment-score"},score:{text:"0",color:"#f4f1fa",size:30},emoji:{text:"⭐",color:"#ffffff",size:68}};
+    const defaults={heading:{text:"Your Game",color:"#f4f1fa",size:32},text:{text:"A little description",color:"#aaa6b7",size:14},button:{text:"TAP ME",color:"#21182f",size:14,action:"increment-score"},score:{text:"0",color:"#f4f1fa",size:30},emoji:{text:"⭐",color:"#ffffff",size:68},image:{text:extra.name||"Image",color:"#ffffff",size:160,assetId:extra.id||""}};
     const item={id:"item-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6),type,...defaults[type]};
-    scene.push(item);selected=item.id;persist();renderStage();renderInspector();$("visual-status").textContent=VISUAL_PALETTE.find(x=>x.type===type).label+" added.";
+    scene.push(item);selected=item.id;persist();renderStage();renderInspector();
+    $("visual-status").textContent=(type==="image"?"Image":VISUAL_PALETTE.find(x=>x.type===type).label)+" added to the canvas.";
   };
+  const addImageToScene=asset=>add("image",asset);
   $("visual-palette").replaceChildren();
   for(const option of VISUAL_PALETTE){
     const button=document.createElement("button");button.type="button";button.className="visual-add";
     const glyph=document.createElement("b");glyph.textContent=option.glyph;
     const label=document.createElement("span");label.textContent=option.label;
-    button.append(glyph,label);button.addEventListener("click",()=>add(option.type));$("visual-palette").append(button);
+    button.append(glyph,label);
+    button.addEventListener("click",()=>option.type==="image"?$("visual-asset-input").click():add(option.type));
+    $("visual-palette").append(button);
   }
+  $("visual-add-assets").addEventListener("click",()=>$("visual-asset-input").click());
+  $("visual-asset-input").addEventListener("change",event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)){ $("visual-status").textContent="Choose a PNG, JPG, WebP or GIF image.";event.target.value="";return; }
+    if(file.size>512*1024){$("visual-status").textContent="Images must be 512 KB or smaller.";event.target.value="";return;}
+    if(assets.length>=6){$("visual-status").textContent="The local asset library supports up to 6 images.";event.target.value="";return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const data=String(reader.result||"");
+      if(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(data)){ $("visual-status").textContent="This image could not be read.";return; }
+      const asset={id:"asset-"+Date.now().toString(36),name:file.name.slice(0,60),data};
+      assets.push(asset);persistAssets();renderAssets();addImageToScene(asset);
+      $("visual-status").textContent=file.name+" added to your local asset library.";
+    };
+    reader.onerror=()=>{$("visual-status").textContent="Could not read that image file.";};
+    reader.readAsDataURL(file);event.target.value="";
+  });
+  document.querySelectorAll("[data-template]").forEach(button=>button.addEventListener("click",()=>{
+    const template=VISUAL_TEMPLATES[button.dataset.template];if(!template)return;
+    scene=normalizeVisualScene(template.map(item=>({...item})));selected=scene[0]?.id||null;
+    persist();renderStage();renderInspector();
+    $("visual-status").textContent=button.textContent+" template loaded. Make it yours.";
+  }));
   $("visual-clear").addEventListener("click",()=>{if(!confirm("Clear every element from this scene?"))return;scene=[];selected=null;persist();renderStage();renderInspector();});
-  $("visual-reset").addEventListener("click",()=>{scene=normalizeVisualScene(null);selected=scene[0].id;persist();renderStage();renderInspector();});
+  $("visual-reset").addEventListener("click",()=>{scene=normalizeVisualScene(VISUAL_STARTER.map(item=>({...item})));selected=scene[0].id;persist();renderStage();renderInspector();});
   $("visual-generate").addEventListener("click",()=>{
-    const project=buildVisualGameProject(fields.title.value,scene);
+    const project=buildVisualGameProject(fields.title.value,scene,assets);
     fields.html.value=project.html;fields.css.value=project.css;fields.js.value=project.js;
     fields.html.dispatchEvent(new Event("input",{bubbles:true}));fields.css.dispatchEvent(new Event("input",{bubbles:true}));fields.js.dispatchEvent(new Event("input",{bubbles:true}));
     save();validate();preview();
     $("studio-save-status").textContent="Visual scene converted to editable code";
-    $("visual-status").textContent="Code generated. Switch to Code Editor to inspect or export it.";
+    $("visual-status").textContent="Code generated. Switch to Code Editor to inspect, preview or export it.";
   });
-  renderStage();renderInspector();
+  renderAssets();renderStage();renderInspector();
 }
-
 export function setupGameStudio() {
   const $ = id => document.getElementById(id);
   const fields = { title:$("studio-title"), html:$("studio-html"), css:$("studio-css"), js:$("studio-js") };
