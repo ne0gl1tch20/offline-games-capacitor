@@ -123,7 +123,7 @@ function resolveAssetPath(fromPath, reference, assets) {
   return path;
 }
 function rewriteCss(css, fromPath, assets, imported = new Set()) {
-  let output = css.replace(/@import\\s+(?:url\\()?\\s*(['"]?)(.*?)\\1\\s*\\)?\\s*;/gi, (whole, quote, ref) => {
+  let output = css.replace(/@import\s+(?:url\()?\s*(['"]?)(.*?)\1\s*\)?\s*;/gi, (whole, quote, ref) => {
     const path = resolveAssetPath(fromPath, ref, assets);
     if (!path) throw new Error("Remote CSS imports are not allowed in downloaded games.");
     if (imported.has(path)) throw new Error("A CSS import cycle was found in this game package.");
@@ -132,8 +132,8 @@ function rewriteCss(css, fromPath, assets, imported = new Set()) {
     const next = new Set(imported); next.add(path);
     return rewriteCss(asset.text, path, assets, next);
   });
-  return output.replace(/url\\(\\s*(['"]?)(.*?)\\1\\s*\\)/gi, (whole, quote, ref) => {
-    if (/^(data:|blob:|https?:|\\/\\/|#)/i.test(ref.trim())) return whole;
+  return output.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (whole, quote, ref) => {
+    if (/^(data:|blob:|https?:|\/\/|#)/i.test(ref.trim())) return whole;
     const path = resolveAssetPath(fromPath, ref, assets);
     if (!path) return whole;
     return "url('" + assets.get(path).dataUrl + "')";
