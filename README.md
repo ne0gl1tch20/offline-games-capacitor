@@ -1,6 +1,6 @@
 # Arcade Pocket
 
-An offline-first mobile arcade shell built with Capacitor 8 and Vite. The first playable built-in title is 2048.
+An offline-first mobile arcade shell built with Capacitor 8 and Vite. Built-in games: 2048, Orbit Dash and Hex Tiles. Orbit Dash is a three-lane endless dodger; Hex Tiles is an adjacent-number merge puzzle.
 
 ## Included
 - Responsive library and settings panels with fixed app chrome\n- Android status bar is kept outside the WebView content; the app respects display cutouts and bottom gesture insets\n- Lightweight canvas gameplay scales to device pixel ratio (capped at 2) and cleans up animation loops when leaving a game
