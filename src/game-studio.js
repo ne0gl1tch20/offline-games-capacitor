@@ -117,6 +117,16 @@ function setupVisualBuilder(fields, save, preview, validate) {
   const $=id=>document.getElementById(id);
   const visual=$("studio-visual-builder");
   if(!visual) return;
+  const codeWorkspace=$("studio-code-workspace"), visualTab=$("studio-visual-tab"), codeTab=$("studio-code-tab");
+  const setMode=mode=>{
+    const visualMode=mode==="visual";
+    visual.classList.toggle("hidden",!visualMode);
+    codeWorkspace.hidden=visualMode;
+    visualTab.classList.toggle("selected",visualMode);codeTab.classList.toggle("selected",!visualMode);
+    visualTab.setAttribute("aria-selected",String(visualMode));codeTab.setAttribute("aria-selected",String(!visualMode));
+  };
+  visualTab.addEventListener("click",()=>setMode("visual"));
+  codeTab.addEventListener("click",()=>setMode("code"));
   const sceneKey="arcade-pocket-visual-scene-v1";
   let scene;
   try{scene=normalizeVisualScene(JSON.parse(localStorage.getItem(sceneKey)||"null"));}catch{scene=normalizeVisualScene(null);}
