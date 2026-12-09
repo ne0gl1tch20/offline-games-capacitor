@@ -19,7 +19,7 @@ function persist() {
   try { localStorage.setItem(STORE, JSON.stringify({ best, ...settings, game: state })); } catch {}
 }
 function showView(name) {
-  ["home", "game", "webplay", "settings"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
+  ["home", "game", "arcade-game", "webplay", "settings"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
   $("nav-home").classList.toggle("selected", name !== "settings");
   $("nav-settings").classList.toggle("selected", name === "settings");
   document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game" || name === "webplay" || name === "arcade-game");
