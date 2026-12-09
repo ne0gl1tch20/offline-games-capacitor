@@ -1,103 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101116">
-  <meta name="description" content="A polished, offline-first home for small games.">
-  <title>Arcade Pocket</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151719">
+<meta name="description" content="A collection of original games that live on your phone and play offline.">
+<title>Offline Games</title>
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Arcade Pocket home"><span class="brand-mark">A</span><span>arcade<span class="muted">pocket</span></span></a>
-      <div class="top-actions"><span class="offline-pill"><i></i> OFFLINE READY</span><button class="icon-btn" id="open-settings" aria-label="Settings">⚙</button></div>
-    </header>
-    <main>
-      <section id="home-view" class="view active">
-        <div class="hero">
-          <div><p class="eyebrow">YOUR LITTLE ARCADE</p><h1>Play something<br><em>good.</em></h1><p class="hero-copy">Your games. Your device. No connection required.</p></div>
-          <div class="hero-art" aria-hidden="true"><span class="orb orb-a">2</span><span class="orb orb-b">0</span><span class="orb orb-c">4</span><span class="orb orb-d">8</span></div>
-        </div>
-        <div class="section-head"><div><p class="eyebrow">IN YOUR LIBRARY</p><h2>Ready to play</h2></div><span class="count" id="game-count">03 GAMES</span></div>
-        <button class="game-card" id="launch-2048">
-          <div class="game-thumb"><div class="mini-grid"><b>2</b><b></b><b>4</b><b></b><b></b><b>8</b><b></b><b></b><b>16</b><b></b><b></b><b></b><b></b><b>32</b><b></b><b></b></div></div>
-          <div class="game-info"><span class="game-tag">PUZZLE · BUILT IN</span><strong>2048</strong><span class="game-desc">Merge tiles. Make it to 2048.</span><span class="play-link">PLAY NOW <b>↗</b></span></div>
-        </button>
-        <div class="section-head discover-head"><div><p class="eyebrow">BUILT IN</p><h2>Quick picks</h2></div></div>
-        <div class="coming-grid"><button class="coming-card" id="launch-orbit"><span>✳</span><b>Orbit Dash</b><small>Arcade · Endless runner</small><i>PLAY ↗</i></button><button class="coming-card" id="launch-hex"><span>⬡</span><b>Hex Tiles</b><small>Puzzle · Merge and match</small><i>PLAY ↗</i></button></div>
-        <button class="webplay-launch" id="launch-webplay"><span>WEB PLAY</span><b>Play the synced browser build ↗</b><small id="home-sync-status">Sync the latest web game assets from GitHub.</small></button>
-        <div class="section-head discover-head"><div><p class="eyebrow">THE GAME SHELF</p><h2>Find your next game</h2></div><div class="shelf-actions"><span class="count" id="catalog-status">LOADING</span><button class="studio-open-button" id="open-studio" type="button">＋ CREATE</button><button class="import-game-button" id="import-game-button" type="button">IMPORT ZIP</button></div></div>
-        <input id="game-zip-input" class="visually-hidden" type="file" accept=".zip,application/zip,application/x-zip-compressed">
-        <p class="import-status" id="import-status" role="status">Bring a small HTML game project. Imports work offline.</p>
-        <div id="catalog-list" class="catalog-list"><div class="catalog-loading"><span></span>Finding games for your pocket…</div></div>
-        <p class="footnote">Downloads are checked before installation. Installed games stay on this device.</p>
-      </section>
-      <section id="game-view" class="view">
-        <div class="game-nav"><button class="back-btn" id="back-home">← <span>Library</span></button><span class="game-nav-title">2048</span><button class="icon-btn" id="game-settings" aria-label="Game settings">⚙</button></div>
-        <div class="game-heading"><div><p class="eyebrow">NUMBER PUZZLE</p><h1>2048<span>.</span></h1></div><div class="scores"><div class="score-box"><small>SCORE</small><b id="score">0</b></div><div class="score-box"><small>BEST</small><b id="best">0</b></div></div></div>
-        <div class="game-toolbar"><button class="tool-btn" id="undo-btn">↶ <span>Undo</span></button><button class="tool-btn" id="new-btn">＋ <span>New game</span></button></div>
-        <div class="board-wrap"><div id="board" class="board" role="grid" aria-label="2048 game board"></div><div id="game-overlay" class="game-overlay hidden"><div><strong id="overlay-title">Game over</strong><p id="overlay-copy">No moves left.</p><button id="overlay-action" class="primary-btn">Try again</button></div></div></div>
-        <div class="game-hint"><span>HOW TO PLAY</span> Slide tiles in any direction. Matching numbers merge.</div>
-        <div class="game-bottom"><button id="restart-btn" class="text-btn">Restart current game</button><span>Built for tiny screens, too.</span></div>
-      </section>
-      <section id="arcade-game-view" class="view"><div class="game-nav"><button class="back-btn" id="arcade-back">← <span>Library</span></button><span class="game-nav-title" id="arcade-title">Orbit Dash</span><span class="arcade-score" id="arcade-score">0</span></div><canvas id="arcade-canvas" class="arcade-canvas" aria-label="Arcade game area"></canvas><p class="arcade-caption" id="arcade-caption">Tap a lane to move.</p></section>
-      <section id="downloaded-game-view" class="view"><div class="game-nav"><button class="back-btn" id="downloaded-game-back">← <span>Library</span></button><span class="game-nav-title" id="downloaded-game-title">Game</span><span class="installed-mark">INSTALLED</span></div><iframe id="downloaded-game-frame" class="downloaded-game-frame" title="Downloaded game" sandbox="allow-scripts"></iframe></section>
-      <section id="webplay-view" class="view">
-        <div class="game-nav"><button class="back-btn" id="webplay-back">← <span>Library</span></button><span class="game-nav-title">Web Play · 2048</span><span class="webplay-version" id="webplay-version"></span></div>
-        <div class="webplay-error hidden" id="webplay-error" role="status"></div>
-        <iframe id="webplay-frame" class="webplay-frame" title="Synced 2048 Web Play" sandbox="allow-scripts"></iframe>
-      </section>
-      <section id="studio-view" class="view">
-        <div class="game-nav"><button class="back-btn" id="studio-back">← <span>Library</span></button><span class="game-nav-title">Pocket Studio</span><span class="studio-local">ON DEVICE</span></div>
-        <div class="studio-scroll">
-          <div class="studio-intro"><p class="eyebrow">MAKE SOMETHING PLAYABLE</p><h1>Game <em>Studio.</em></h1><p>Build a tiny HTML game, test it here, then export an installable ZIP. Your draft stays on this device.</p></div>
-          <label class="studio-field studio-name">GAME TITLE<input id="studio-title" maxlength="60" autocomplete="off" spellcheck="false"></label>
-          <div class="studio-mode-tabs" role="tablist" aria-label="Studio workspace">
-            <button id="studio-visual-tab" class="selected" type="button" role="tab" aria-selected="true">VISUAL BUILDER</button>
-            <button id="studio-code-tab" type="button" role="tab" aria-selected="false">CODE EDITOR</button>
-          </div>
-          <section id="studio-visual-builder" class="visual-builder">
-            <div class="visual-builder-heading"><div><p class="eyebrow">SCENE DESIGNER</p><b>Build your screen</b></div><span id="visual-count">5 / 24 ELEMENTS</span></div>
-            <div class="visual-templates"><span>START FROM A TEMPLATE</span><div><button type="button" data-template="tap-score">TAP SCORE</button><button type="button" data-template="color-switch">COLOR SWITCH</button><button type="button" data-template="quick-quiz">QUICK QUIZ</button></div></div>
-            <div class="visual-layout">
-              <aside class="visual-toolbox"><p class="eyebrow">ADD ELEMENT</p><div id="visual-palette"></div><button id="visual-clear" type="button">CLEAR SCENE</button></aside>
-              <div class="visual-workarea"><div class="visual-stage-label"><span>GAME CANVAS</span><span>PORTRAIT</span></div><div id="visual-stage" class="visual-stage"></div><p class="visual-hint">Tap an element to select and edit it.</p></div>
-            </div>
-            <div class="visual-assets-panel"><div class="visual-inspector-heading"><b>Asset library</b><span>LOCAL FILES</span></div><div class="visual-asset-actions"><button id="visual-add-assets" type="button">＋ ADD IMAGE</button><input id="visual-asset-input" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div id="visual-assets" class="visual-assets-list"><span>No images added yet.</span></div></div>
-            <div class="visual-inspector-panel"><div class="visual-inspector-heading"><b>Properties</b><button id="visual-reset" type="button">RESET STARTER</button></div><div id="visual-inspector" class="visual-inspector"></div></div>
-            <div class="visual-bottom"><div><b>Turn the scene into a game</b><small>Generate editable HTML, CSS and JavaScript.</small></div><button id="visual-generate" class="studio-primary" type="button">GENERATE CODE →</button></div>
-            <p id="visual-status" class="visual-status" role="status">Add elements, select them and change their properties.</p>
-          </section>
-          <div id="studio-code-workspace" hidden>
-          <div class="studio-toolbar"><button id="studio-preview" class="studio-primary">PREVIEW</button><button id="studio-validate" class="studio-secondary">CHECK PROJECT</button><button id="studio-reset" class="studio-secondary">RESET STARTER</button></div>
-          <div id="studio-validation" class="studio-validation" role="status"></div>
-          <div class="studio-editor-grid">
-            <label class="studio-field">HTML <small>index.html</small><textarea id="studio-html" spellcheck="false" autocapitalize="off"></textarea></label>
-            <label class="studio-field">CSS <small>style.css</small><textarea id="studio-css" spellcheck="false" autocapitalize="off"></textarea></label>
-            <label class="studio-field">JAVASCRIPT <small>game.js</small><textarea id="studio-js" spellcheck="false" autocapitalize="off"></textarea></label>
-          </div>
-          <div class="studio-preview-head"><div><p class="eyebrow">LIVE TEST AREA</p><b>Your game preview</b></div><span id="studio-save-status">Draft saved on this device</span></div>
-          <div class="studio-preview-shell"><iframe id="studio-preview-frame" title="Game project preview" sandbox="allow-scripts"></iframe></div>
-          <div class="studio-export-row"><div><b>Ready to take it out?</b><small>Export ZIP, then import it from the Game Shelf.</small></div><button id="studio-export" class="studio-primary">EXPORT ZIP ↓</button></div>
-          <p class="studio-export-status" id="studio-export-status" role="status">Your project is stored locally. No account or server needed.</p>
-          </div>
-        </div>
-      </section>
-      <section id="settings-view" class="view">
-        <div class="game-nav"><button class="back-btn" id="settings-back">← <span>Library</span></button><span class="game-nav-title">Settings</span><span></span></div>
-        <p class="eyebrow settings-eyebrow">MAKE IT YOURS</p><h1 class="settings-title">Your arcade<span>.</span></h1>
-        <div class="settings-panel"><div><b>Appearance</b><small>Choose the board's accent color.</small></div><div class="swatches" id="swatches"><button data-color="violet" aria-label="Violet" class="swatch violet selected"></button><button data-color="mint" aria-label="Mint" class="swatch mint"></button><button data-color="coral" aria-label="Coral" class="swatch coral"></button><button data-color="blue" aria-label="Blue" class="swatch blue"></button></div></div>
-        <div class="settings-panel"><div><b>Haptic feedback</b><small>Vibrate lightly when tiles move.</small></div><label class="switch"><input id="haptics-toggle" type="checkbox" checked><span></span></label></div>
-        <div class="settings-panel"><div><b>Sound effects</b><small>Subtle sounds during gameplay.</small></div><label class="switch"><input id="sound-toggle" type="checkbox"><span></span></label></div>
-        <div class="settings-panel"><div><b>Reduced motion</b><small>Limit movement and transitions.</small></div><label class="switch"><input id="motion-toggle" type="checkbox"><span></span></label></div>
-        <div class="settings-panel sync-panel"><div><b>Web Play Sync</b><small id="webplay-sync-status">Checking local Web Play version…</small></div><button class="sync-btn" id="sync-webplay">SYNC NOW</button></div>
-        <div class="settings-panel"><div><b>Android app updates</b><small>APK releases are separate from Web Play asset sync.</small></div><a class="release-link" href="https://github.com/ne0gl1tch20/offline-games-capacitor/releases" target="_blank" rel="noopener">VIEW RELEASES ↗</a></div>
-        <p class="settings-note">Settings and game progress are stored on this device. Clearing app data resets local progress.</p>
-      </section>
-    </main>
-    <nav class="bottom-nav"><button class="nav-item selected" id="nav-home"><span>⌂</span>Library</button><button class="nav-item" id="nav-settings"><span>⚙</span>Settings</button></nav>
-  </div>
-  <script type="module" src="/src/main.js"></script>
-</body>
-</html>
+<div id="app">
+<header class="topbar"><a class="brand" href="#" aria-label="Offline Games home"><span class="brand-mark">OG</span><span>offline games</span></a><button class="icon-btn" id="open-settings" aria-label="Settings">⚙</button></header>
+<main>
+<section id="home-view" class="view active">
+<div class="welcome"><div><p class="eyebrow">YOUR POCKET ARCADE</p><h1>Pick a game.<br><span>Stay a while.</span></h1><p>Made by us. Ready on your phone. No signal needed.</p></div><div class="welcome-mark" aria-hidden="true">PLAY<span>↗</span></div></div>
+<div class="section-head"><div><p class="eyebrow">THE COLLECTION</p><h2>Games</h2></div><span class="count">03 BUILT IN</span></div>
+<div class="game-list">
+<button class="game-card featured" id="launch-2048"><span class="game-art art-2048"><i>2</i><i>4</i><i>8</i><i>16</i></span><span class="game-copy"><small>PUZZLE · 1 PLAYER</small><b>2048</b><span>Merge tiles. Chase the big number.</span><strong>PLAY <b>↗</b></strong></span></button>
+<button class="game-card" id="launch-orbit"><span class="game-art art-orbit"><i>●</i><i>●</i><i>●</i></span><span class="game-copy"><small>ARCADE · ENDLESS</small><b>Orbit Dash</b><span>Switch lanes. Keep the run alive.</span><strong>PLAY <b>↗</b></strong></span></button>
+<button class="game-card" id="launch-hex"><span class="game-art art-hex">⬡</span><span class="game-copy"><small>PUZZLE · STRATEGY</small><b>Hex Tiles</b><span>Connect matching tiles and merge.</span><strong>PLAY <b>↗</b></strong></span></button>
+</div>
+<div class="offline-note"><span class="status-dot"></span><div><b>Ready offline</b><small>All 3 games are included with the app.</small></div></div>
+</section>
+<section id="game-view" class="view">
+<div class="game-nav"><button class="back-btn" id="back-home">← Games</button><span>2048</span><button class="icon-btn" id="game-settings" aria-label="Settings">⚙</button></div>
+<div class="game-heading"><div><p class="eyebrow">NUMBER PUZZLE</p><h1>2048<span>.</span></h1></div><div class="scores"><div><small>SCORE</small><b id="score">0</b></div><div><small>BEST</small><b id="best">0</b></div></div></div>
+<div class="game-toolbar"><button id="undo-btn" class="tool-btn">↶ Undo</button><button id="new-btn" class="tool-btn">＋ New game</button></div>
+<div class="board-wrap"><div id="board" class="board" role="grid" aria-label="2048 game board"></div><div id="game-overlay" class="game-overlay hidden"><div><b id="overlay-title">Game over</b><p id="overlay-copy">No moves left.</p><button id="overlay-action" class="primary-btn">Try again</button></div></div></div>
+<p class="game-hint">Swipe in any direction. Matching numbers merge.</p>
+</section>
+<section id="arcade-game-view" class="view"><div class="game-nav"><button class="back-btn" id="arcade-back">← Games</button><span id="arcade-title">Orbit Dash</span><span id="arcade-score" class="arcade-score">0</span></div><canvas id="arcade-canvas" class="arcade-canvas" aria-label="Game area"></canvas><p id="arcade-caption" class="game-hint">Tap a lane to move.</p></section>
+<section id="settings-view" class="view">
+<div class="game-nav"><button class="back-btn" id="settings-back">← Games</button><span>Settings</span><span></span></div>
+<p class="eyebrow">YOUR DEVICE</p><h1 class="settings-title">Make it yours.</h1>
+<div class="settings-panel"><div><b>Accent color</b><small>Choose your arcade color.</small></div><div id="swatches" class="swatches"><button data-color="violet" class="swatch violet selected" aria-label="Violet"></button><button data-color="mint" class="swatch mint" aria-label="Mint"></button><button data-color="coral" class="swatch coral" aria-label="Coral"></button><button data-color="blue" class="swatch blue" aria-label="Blue"></button></div></div>
+<div class="settings-panel"><div><b>Haptic feedback</b><small>Light touch feedback in supported games.</small></div><label class="switch"><input id="haptics-toggle" type="checkbox" checked><span></span></label></div>
+<div class="settings-panel"><div><b>Sound effects</b><small>Small sounds during play.</small></div><label class="switch"><input id="sound-toggle" type="checkbox"><span></span></label></div>
+<div class="settings-panel"><div><b>Reduced motion</b><small>Use calmer screen transitions.</small></div><label class="switch"><input id="motion-toggle" type="checkbox"><span></span></label></div>
+<div class="settings-panel update-panel"><div><b>Game updates</b><small id="update-status">Games work offline. Connect to check for new game versions.</small></div><button id="check-updates" class="update-btn">CHECK</button></div>
+<p class="settings-foot">Your progress and preferences stay on this device. Internet is only used for game updates.</p>
+</section>
+</main>
+<nav class="bottom-nav"><button id="nav-home" class="selected"><span>⌂</span>GAMES</button><button id="nav-settings"><span>⚙</span>SETTINGS</button></nav>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body></html>
