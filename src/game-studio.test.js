@@ -59,3 +59,16 @@ test("visual generator escapes user-provided text",()=>{
   assert.match(project.html,/&lt;img src=x&gt;/);
   assert.doesNotMatch(project.html,/<img src=x>/);
 });
+
+test("visual builder exports referenced local image assets without remote dependencies",()=>{
+  const asset={id:"asset-a",name:"star.png",data:"data:image/png;base64,iVBORw0KGgo="};
+  const scene=[{id:"art",type:"image",text:"Star art",color:"#ffffff",size:120,assetId:asset.id}];
+  const project=buildVisualGameProject("Asset Game",scene,[asset]);
+  assert.equal(validateGameProject(project).valid,true);
+  assert.ok(project.html.includes('src="'+asset.data+'"'));
+  assert.ok(project.html.includes('alt="Star art"'));
+  assert.equal(normalizeVisualScene(scene)[0].assetId,"asset-a");
+});
+test("visual scene allows a deliberately blank canvas",()=>{
+  assert.deepEqual(normalizeVisualScene([]),[]);
+});
