@@ -1,7 +1,7 @@
 import "./style.css";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { newGame, move } from "./game.js";
-import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.js";
+import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.js";\nimport { mountArcadeGame } from "./arcade-games.js";
 const $ = id => document.getElementById(id);
 const STORE = "arcade-pocket-v1";
 let saved = {};
@@ -10,7 +10,7 @@ let state = saved.game?.board?.length === 4 ? saved.game : newGame();
 let previous = null;
 let best = Number(saved.best || 0);
 let settings = { theme: saved.theme || "violet", haptics: saved.haptics !== false, sound: !!saved.sound, reducedMotion: !!saved.reducedMotion };
-let touchStart = null;
+let touchStart = null;\nlet unmountArcade = null;
 function persist() {
   try { localStorage.setItem(STORE, JSON.stringify({ best, ...settings, game: state })); } catch {}
 }
@@ -18,7 +18,7 @@ function showView(name) {
   ["home", "game", "webplay", "settings"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
   $("nav-home").classList.toggle("selected", name !== "settings");
   $("nav-settings").classList.toggle("selected", name === "settings");
-  document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game" || name === "webplay");
+  document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game" || name === "webplay" || name === "arcade-game");
 }
 function feedback() {
   if (settings.haptics) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
@@ -125,7 +125,7 @@ function applySettings() {
   document.querySelectorAll(".swatch").forEach(el => el.classList.toggle("selected", el.dataset.color === settings.theme));
 }
 $("launch-2048").addEventListener("click", () => { showView("game"); render(); });
-$("launch-webplay").addEventListener("click", openWebPlay);
+$("launch-webplay").addEventListener("click", openWebPlay);\nfunction launchArcade(mode) {\n  if (unmountArcade) unmountArcade();\n  const hex = mode === "hex-tiles";\n  $("arcade-title").textContent = hex ? "Hex Tiles" : "Orbit Dash";\n  $("arcade-caption").textContent = hex ? "Tap a tile, then a connected tile with the same number to merge." : "Tap the left or right side to switch lanes. Avoid the blocks.";\n  $("arcade-score").textContent = "0";\n  showView("arcade-game");\n  unmountArcade = mountArcadeGame($("arcade-canvas"), mode, value => { $("arcade-score").textContent = value.toLocaleString(); });\n}\n$("launch-orbit").addEventListener("click", () => launchArcade("orbit-dash"));\n$("launch-hex").addEventListener("click", () => launchArcade("hex-tiles"));\n$("arcade-back").addEventListener("click", () => { if (unmountArcade) unmountArcade(); unmountArcade = null; showView("home"); });
 $("webplay-back").addEventListener("click", () => { $("webplay-frame").srcdoc = ""; showView("home"); });
 $("sync-webplay").addEventListener("click", syncWebPlayNow);
 window.addEventListener("online", refreshWebPlayStatus);
