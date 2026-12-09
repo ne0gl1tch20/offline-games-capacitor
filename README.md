@@ -14,7 +14,7 @@ An offline-first mobile arcade built with Capacitor 8 and Vite. It combines buil
 - CI checks game rules, Web Play hashes and downloaded-game package hashes, then builds the web app and debug APK.
 
 ## Downloadable game package format
-The catalog is `games/catalog.json`. Each game has a stable ID, title, version, entry file and a list of package files with SHA-256 digests. Files are hosted under `games/<game-id>/`.
+The catalog is `games/catalog.json`. Each game currently ships as one self-contained HTML file with a SHA-256 digest. Files are hosted under `games/<game-id>/`. Multi-file asset bundles and ZIP projects are the next expansion, not yet supported by the player.
 
 The installer validates IDs and relative paths, limits packages to 20 MB total and 5 MB per file, downloads each asset, verifies its digest and stores it in a version-specific cache. It only marks a game installed after every listed file passes verification. The runtime is sandboxed and has a restrictive Content Security Policy.
 
