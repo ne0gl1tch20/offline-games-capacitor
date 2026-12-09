@@ -77,18 +77,26 @@ async function syncWebPlayNow() {
   const button = $("sync-webplay");
   button.disabled = true; button.textContent = "SYNCING…";
   $("webplay-sync-status").textContent = "Checking the GitHub manifest…";
+  let finalMessage = "";
   try {
     const result = await syncWebPlay(progress => {
       if (progress.stage === "downloading") $("webplay-sync-status").textContent = `Verifying ${progress.current}/${progress.total}: ${progress.file}`;
       else if (progress.stage === "complete") $("webplay-sync-status").textContent = `Activating verified version ${progress.version}…`;
     });
-    $("webplay-sync-status").textContent = result.unchanged ? `Already up to date · v${result.version}` : `Synced and verified · v${result.version}`;
-    $("home-sync-status").textContent = `Offline copy ready · v${result.version}`;
+    finalMessage = result.unchanged ? `Already up to date · v${result.version}` : `Synced and verified · v${result.version}`;
   } catch (error) {
-    $("webplay-sync-status").textContent = error.message || "Sync failed. The previous version remains available.";
+    finalMessage = error.message || "Sync failed. The previous version remains available.";
   } finally {
     button.disabled = false; button.textContent = "SYNC NOW";
-    refreshWebPlayStatus();
+    try {
+      const status = await getWebPlayStatus();
+      $("webplay-sync-status").textContent = status.ready && finalMessage.includes("failed")
+        ? `${finalMessage} Previous version ${status.version} remains active.`
+        : finalMessage;
+      $("home-sync-status").textContent = status.ready ? `Offline copy ready · v${status.version}` : "Web Play has not been synced on this device.";
+    } catch {
+      $("webplay-sync-status").textContent = finalMessage;
+    }
   }
 }
 async function openWebPlay() {
