@@ -3,7 +3,7 @@
 An offline-first mobile arcade shell built with Capacitor 8 and Vite. The first playable built-in title is 2048.
 
 ## Included
-- Responsive library and settings panels with fixed app chrome
+- Responsive library and settings panels with fixed app chrome\n- Android status bar is kept outside the WebView content; the app respects display cutouts and bottom gesture insets\n- Lightweight canvas gameplay scales to device pixel ratio (capped at 2) and cleans up animation loops when leaving a game
 - Game title, scores, undo/restart controls and the game board stay inside the viewport; only long library/settings content scrolls
 - Playable 2048 with touch swipes and keyboard controls
 - Score, best score, undo, restart, win and game-over states
