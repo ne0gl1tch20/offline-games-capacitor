@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17151f">
+<title>2048 · Web Play</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="shell">
+<header><span class="eyebrow">ARCADE POCKET · WEB PLAY</span><span class="live">SYNCED GAME</span></header>
+<section class="heading"><div><h1>2048<span>.</span></h1><p>Slide. Merge. Keep going.</p></div><div class="scores"><div><small>SCORE</small><b id="score">0</b></div><div><small>BEST</small><b id="best">0</b></div></div></section>
+<div class="actions"><button id="undo" disabled>↶ Undo</button><button id="restart">＋ New game</button></div>
+<div class="board-wrap"><div id="board" class="board" role="grid" aria-label="2048 board"></div><div id="overlay" class="overlay hidden"><div><strong id="result">Game over</strong><p id="message">No moves left.</p><button id="continue">Try again</button></div></div></div>
+<footer>Swipe anywhere on the board · Arrow keys also work</footer>
+</main>
+<script src="./game.js"></script>
+</body>
+</html>
