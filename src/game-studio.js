@@ -75,12 +75,25 @@ const VISUAL_STARTER = [
   {id:"grow",type:"button",text:"GROW THE GARDEN",color:"#21182f",size:14,action:"increment-score"}
 ];
 const VISUAL_PALETTE = [
-  {type:"heading",label:"Heading",glyph:"T"},
-  {type:"text",label:"Text",glyph:"¶"},
-  {type:"button",label:"Button",glyph:"▰"},
-  {type:"score",label:"Score",glyph:"01"},
-  {type:"emoji",label:"Emoji",glyph:"✿"}
+  {type:"heading",label:"Heading",glyph:"T"},{type:"text",label:"Text",glyph:"¶"},
+  {type:"button",label:"Button",glyph:"▰"},{type:"score",label:"Score",glyph:"01"},
+  {type:"emoji",label:"Emoji",glyph:"✿"},{type:"image",label:"Image",glyph:"▧"}
 ];
+const VISUAL_TEMPLATES = {
+  "tap-score": VISUAL_STARTER,
+  "color-switch": [
+    {id:"title",type:"heading",text:"Color Switch",color:"#ffffff",size:34},
+    {id:"hint",type:"text",text:"Tap to change the mood.",color:"#aaa6b7",size:14},
+    {id:"color",type:"button",text:"CHANGE COLOR",color:"#21182f",size:14,action:"change-color"},
+    {id:"label",type:"button",text:"TAP AGAIN",color:"#21182f",size:14,action:"change-text"}
+  ],
+  "quick-quiz": [
+    {id:"title",type:"heading",text:"Quick Quiz",color:"#ffffff",size:34},
+    {id:"question",type:"text",text:"What is 2 + 2?",color:"#aaa6b7",size:18},
+    {id:"answer",type:"button",text:"4",color:"#21182f",size:18,action:"increment-score"},
+    {id:"score",type:"score",text:"0",color:"#80b8ff",size:30}
+  ]
+};
 const escapeHTML = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function normalizeVisualScene(scene) {
   if (!Array.isArray(scene) || scene.length > 24) return VISUAL_STARTER.map(item=>({...item}));
