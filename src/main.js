@@ -7,6 +7,7 @@ import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.
 import { mountArcadeGame } from "./arcade-games.js";
 import { loadCatalog, getInstalledGames, getImportedGames, installGame, getInstalledGameDocument } from "./game-library.js";
 import { importGameArchive } from "./game-import.js";
+import { setupGameStudio } from "./game-studio.js";
 const $ = id => document.getElementById(id);
 const STORE = "arcade-pocket-v1";
 let saved = {};
@@ -21,10 +22,10 @@ function persist() {
   try { localStorage.setItem(STORE, JSON.stringify({ best, ...settings, game: state })); } catch {}
 }
 function showView(name) {
-  ["home", "game", "arcade-game", "downloaded-game", "webplay", "settings"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
+  ["home", "game", "arcade-game", "downloaded-game", "webplay", "settings", "studio"].forEach(v => $(v + "-view").classList.toggle("active", v === name));
   $("nav-home").classList.toggle("selected", name !== "settings");
   $("nav-settings").classList.toggle("selected", name === "settings");
-  document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game" || name === "webplay" || name === "arcade-game" || name === "downloaded-game");
+  document.querySelector(".bottom-nav").classList.toggle("game-hidden", name === "game" || name === "webplay" || name === "arcade-game" || name === "downloaded-game" || name === "studio");
 }
 function feedback() {
   if (settings.haptics) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
@@ -223,6 +224,8 @@ $("game-zip-input").addEventListener("change", async event => {
   }
 });
 $("downloaded-game-back").addEventListener("click", () => { $("downloaded-game-frame").srcdoc = ""; showView("home"); });
+$("open-studio").addEventListener("click", () => showView("studio"));
+$("studio-back").addEventListener("click", () => showView("home"));
 
 $("launch-hex").addEventListener("click", () => launchArcade("hex-tiles"));
 $("arcade-back").addEventListener("click", () => { if (unmountArcade) unmountArcade(); unmountArcade = null; showView("home"); });
@@ -269,4 +272,5 @@ if (Capacitor.isNativePlatform()) {
   StatusBar.setBackgroundColor({ color: "#101116" }).catch(() => {});
   StatusBar.setStyle({ style: Style.Light }).catch(() => {});
 }
+setupGameStudio();
 applySettings(); render(); persist(); refreshWebPlayStatus(); refreshCatalog();
