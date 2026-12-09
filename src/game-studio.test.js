@@ -28,3 +28,34 @@ test("exports an import-ready ZIP with manifest and three project files",()=>{
   assert.equal(strFromU8(files["game.js"]),project.js);
 });
 test("does not export invalid projects",()=>assert.throws(()=>createGameZip({...project,title:""}),/title/));
+
+import { buildVisualGameProject, normalizeVisualScene } from "./game-studio.js";
+
+test("visual scene generator creates a valid import-ready game project",()=>{
+  const scene=[
+    {id:"heading",type:"heading",text:"My Arcade",color:"#ffffff",size:36},
+    {id:"score",type:"score",text:"0",color:"#80b8ff",size:32},
+    {id:"button",type:"button",text:"PLAY",color:"#21182f",size:14,action:"increment-score"}
+  ];
+  const project=buildVisualGameProject("Visual Test",scene);
+  assert.equal(validateGameProject(project).valid,true);
+  assert.match(project.html,/<script src="game\\.js"><\\/script>/);
+  assert.match(project.html,/color:#80b8ff/);
+  assert.match(project.js,/score\+\+/);
+});
+test("visual scene normalization clamps unsafe values and removes unknown elements",()=>{
+  const scene=normalizeVisualScene([
+    {id:"x",type:"button",text:"<script>",color:"red",size:999,action:"run-code"},
+    {id:"x",type:"heading",text:"Duplicate",color:"#ffffff",size:20},
+    {id:"bad",type:"iframe",text:"No",color:"#ffffff",size:20}
+  ]);
+  assert.equal(scene.length,1);
+  assert.equal(scene[0].color,"#f4f1fa");
+  assert.equal(scene[0].size,88);
+  assert.equal(scene[0].action,"none");
+});
+test("visual generator escapes user-provided text",()=>{
+  const project=buildVisualGameProject("Safe",[{id:"h",type:"heading",text:"<img src=x>",color:"#ffffff",size:32}]);
+  assert.match(project.html,/&lt;img src=x&gt;/);
+  assert.doesNotMatch(project.html,/<img src=x>/);
+});
