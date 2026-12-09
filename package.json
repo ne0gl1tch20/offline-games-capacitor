@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test"
+    "test": "node --test && node scripts/verify-webplay.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
