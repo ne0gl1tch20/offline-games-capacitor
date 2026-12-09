@@ -274,3 +274,22 @@ html, body, #app {
 #studio-code-workspace[hidden]{display:none!important}
 @media(min-width:620px){.visual-layout{grid-template-columns:128px minmax(0,1fr)}.visual-stage{min-height:380px}.visual-add{padding:10px}.visual-builder{gap:15px}}
 @media(max-width:390px){.visual-layout{grid-template-columns:88px minmax(0,1fr);gap:7px}.visual-toolbox{padding:7px}.visual-add{gap:4px;font-size:9px;padding:8px 5px}.visual-add b{width:18px;height:18px}.visual-stage{min-height:275px;padding:12px 7px}.visual-bottom{align-items:flex-start;flex-direction:column}.visual-bottom button{width:100%}}
+
+
+.visual-templates{display:grid;gap:7px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#ffffff04}
+.visual-templates>span{font:8px 'DM Mono',monospace;letter-spacing:1px;color:var(--muted)}
+.visual-templates>div{display:flex;flex-wrap:wrap;gap:6px}
+.visual-templates button{border:1px solid var(--line);border-radius:7px;padding:8px 9px;background:#ffffff07;color:#d8d4e2;font:8px 'DM Mono',monospace}
+.visual-assets-panel{border:1px solid var(--line);border-radius:12px;background:#ffffff05;padding:11px}
+.visual-assets-panel .visual-inspector-heading{margin-bottom:9px}
+.visual-assets-panel .visual-inspector-heading span{font:8px 'DM Mono',monospace;color:var(--muted);letter-spacing:.8px}
+.visual-asset-actions{display:flex;align-items:center;gap:8px}
+.visual-asset-actions button{border:1px solid var(--line);border-radius:8px;background:var(--accent-soft);color:var(--accent);padding:9px 11px;font:700 8px 'DM Mono',monospace}
+.visual-assets-list{display:grid;gap:6px;margin-top:8px}
+.visual-assets-list>span{font-size:9px;color:var(--muted)}
+.visual-asset-row{display:flex;align-items:center;gap:8px;min-width:0;padding:6px;border:1px solid var(--line);border-radius:8px;background:#11121a}
+.visual-asset-row img{width:34px;height:34px;object-fit:cover;border-radius:6px;background:#282832}
+.visual-asset-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+.visual-asset-row button{border:1px solid var(--line);border-radius:6px;background:#ffffff08;padding:6px 8px;font:8px 'DM Mono',monospace}
+.visual-asset-row button:last-child{color:#ffaaaa;font-size:13px}
+.visual-image{max-width:100%;max-height:170px;object-fit:contain;border-radius:8px}
