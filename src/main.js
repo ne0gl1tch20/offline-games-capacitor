@@ -1,7 +1,10 @@
-import "./style.css";\nimport { Capacitor } from "@capacitor/core";\nimport { StatusBar, Style } from "@capacitor/status-bar";
+import "./style.css";
+import { Capacitor } from "@capacitor/core";
+import { StatusBar, Style } from "@capacitor/status-bar";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { newGame, move } from "./game.js";
-import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.js";\nimport { mountArcadeGame } from "./arcade-games.js";
+import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.js";
+import { mountArcadeGame } from "./arcade-games.js";
 const $ = id => document.getElementById(id);
 const STORE = "arcade-pocket-v1";
 let saved = {};
@@ -10,7 +13,8 @@ let state = saved.game?.board?.length === 4 ? saved.game : newGame();
 let previous = null;
 let best = Number(saved.best || 0);
 let settings = { theme: saved.theme || "violet", haptics: saved.haptics !== false, sound: !!saved.sound, reducedMotion: !!saved.reducedMotion };
-let touchStart = null;\nlet unmountArcade = null;
+let touchStart = null;
+let unmountArcade = null;
 function persist() {
   try { localStorage.setItem(STORE, JSON.stringify({ best, ...settings, game: state })); } catch {}
 }
@@ -125,7 +129,19 @@ function applySettings() {
   document.querySelectorAll(".swatch").forEach(el => el.classList.toggle("selected", el.dataset.color === settings.theme));
 }
 $("launch-2048").addEventListener("click", () => { showView("game"); render(); });
-$("launch-webplay").addEventListener("click", openWebPlay);\nfunction launchArcade(mode) {\n  if (unmountArcade) unmountArcade();\n  const hex = mode === "hex-tiles";\n  $("arcade-title").textContent = hex ? "Hex Tiles" : "Orbit Dash";\n  $("arcade-caption").textContent = hex ? "Tap a tile, then a connected tile with the same number to merge." : "Tap the left or right side to switch lanes. Avoid the blocks.";\n  $("arcade-score").textContent = "0";\n  showView("arcade-game");\n  unmountArcade = mountArcadeGame($("arcade-canvas"), mode, value => { $("arcade-score").textContent = value.toLocaleString(); });\n}\n$("launch-orbit").addEventListener("click", () => launchArcade("orbit-dash"));\n$("launch-hex").addEventListener("click", () => launchArcade("hex-tiles"));\n$("arcade-back").addEventListener("click", () => { if (unmountArcade) unmountArcade(); unmountArcade = null; showView("home"); });
+$("launch-webplay").addEventListener("click", openWebPlay);
+function launchArcade(mode) {
+  if (unmountArcade) unmountArcade();
+  const hex = mode === "hex-tiles";
+  $("arcade-title").textContent = hex ? "Hex Tiles" : "Orbit Dash";
+  $("arcade-caption").textContent = hex ? "Tap a tile, then a connected tile with the same number to merge." : "Tap the left or right side to switch lanes. Avoid the blocks.";
+  $("arcade-score").textContent = "0";
+  showView("arcade-game");
+  unmountArcade = mountArcadeGame($("arcade-canvas"), mode, value => { $("arcade-score").textContent = value.toLocaleString(); });
+}
+$("launch-orbit").addEventListener("click", () => launchArcade("orbit-dash"));
+$("launch-hex").addEventListener("click", () => launchArcade("hex-tiles"));
+$("arcade-back").addEventListener("click", () => { if (unmountArcade) unmountArcade(); unmountArcade = null; showView("home"); });
 $("webplay-back").addEventListener("click", () => { $("webplay-frame").srcdoc = ""; showView("home"); });
 $("sync-webplay").addEventListener("click", syncWebPlayNow);
 window.addEventListener("online", refreshWebPlayStatus);
@@ -162,4 +178,9 @@ $("board").addEventListener("touchend", e => {
   touchStart = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
   play(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
 }, { passive: true });
-if (Capacitor.isNativePlatform()) {\n  StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});\n  StatusBar.setBackgroundColor({ color: "#101116" }).catch(() => {});\n  StatusBar.setStyle({ style: Style.Light }).catch(() => {});\n}\napplySettings(); render(); persist(); refreshWebPlayStatus();
+if (Capacitor.isNativePlatform()) {
+  StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+  StatusBar.setBackgroundColor({ color: "#101116" }).catch(() => {});
+  StatusBar.setStyle({ style: Style.Light }).catch(() => {});
+}
+applySettings(); render(); persist(); refreshWebPlayStatus();
