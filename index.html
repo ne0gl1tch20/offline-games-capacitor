@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="A polished, offline-first home for small games.">
+  <title>Arcade Pocket</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Arcade Pocket home"><span class="brand-mark">A</span><span>arcade<span class="muted">pocket</span></span></a>
+      <div class="top-actions"><span class="offline-pill"><i></i> OFFLINE READY</span><button class="icon-btn" id="open-settings" aria-label="Settings">⚙</button></div>
+    </header>
+    <main>
+      <section id="home-view" class="view active">
+        <div class="hero">
+          <div><p class="eyebrow">YOUR LITTLE ARCADE</p><h1>Play something<br><em>good.</em></h1><p class="hero-copy">Your games. Your device. No connection required.</p></div>
+          <div class="hero-art" aria-hidden="true"><span class="orb orb-a">2</span><span class="orb orb-b">0</span><span class="orb orb-c">4</span><span class="orb orb-d">8</span></div>
+        </div>
+        <div class="section-head"><div><p class="eyebrow">IN YOUR LIBRARY</p><h2>Ready to play</h2></div><span class="count" id="game-count">01 GAME</span></div>
+        <button class="game-card" id="launch-2048">
+          <div class="game-thumb"><div class="mini-grid"><b>2</b><b></b><b>4</b><b></b><b></b><b>8</b><b></b><b></b><b>16</b><b></b><b></b><b></b><b></b><b>32</b><b></b><b></b></div></div>
+          <div class="game-info"><span class="game-tag">PUZZLE · BUILT IN</span><strong>2048</strong><span class="game-desc">Merge tiles. Make it to 2048.</span><span class="play-link">PLAY NOW <b>↗</b></span></div>
+        </button>
+        <div class="section-head discover-head"><div><p class="eyebrow">MORE TO EXPLORE</p><h2>Coming to the arcade</h2></div></div>
+        <div class="coming-grid"><div class="coming-card"><span>✳</span><b>Orbit Dash</b><small>Arcade · Planned</small></div><div class="coming-card"><span>▦</span><b>Hex Tiles</b><small>Puzzle · Planned</small></div></div>
+        <p class="footnote">Games installed on this device stay available offline.</p>
+      </section>
+      <section id="game-view" class="view">
+        <div class="game-nav"><button class="back-btn" id="back-home">← <span>Library</span></button><span class="game-nav-title">2048</span><button class="icon-btn" id="game-settings" aria-label="Game settings">⚙</button></div>
+        <div class="game-heading"><div><p class="eyebrow">NUMBER PUZZLE</p><h1>2048<span>.</span></h1></div><div class="scores"><div class="score-box"><small>SCORE</small><b id="score">0</b></div><div class="score-box"><small>BEST</small><b id="best">0</b></div></div></div>
+        <div class="game-toolbar"><button class="tool-btn" id="undo-btn">↶ <span>Undo</span></button><button class="tool-btn" id="new-btn">＋ <span>New game</span></button></div>
+        <div class="board-wrap"><div id="board" class="board" role="grid" aria-label="2048 game board"></div><div id="game-overlay" class="game-overlay hidden"><div><strong id="overlay-title">Game over</strong><p id="overlay-copy">No moves left.</p><button id="overlay-action" class="primary-btn">Try again</button></div></div></div>
+        <div class="game-hint"><span>HOW TO PLAY</span> Slide tiles in any direction. Matching numbers merge.</div>
+        <div class="game-bottom"><button id="restart-btn" class="text-btn">Restart current game</button><span>Built for tiny screens, too.</span></div>
+      </section>
+      <section id="settings-view" class="view">
+        <div class="game-nav"><button class="back-btn" id="settings-back">← <span>Library</span></button><span class="game-nav-title">Settings</span><span></span></div>
+        <p class="eyebrow settings-eyebrow">MAKE IT YOURS</p><h1 class="settings-title">Your arcade<span>.</span></h1>
+        <div class="settings-panel"><div><b>Appearance</b><small>Choose the board's accent color.</small></div><div class="swatches" id="swatches"><button data-color="violet" aria-label="Violet" class="swatch violet selected"></button><button data-color="mint" aria-label="Mint" class="swatch mint"></button><button data-color="coral" aria-label="Coral" class="swatch coral"></button><button data-color="blue" aria-label="Blue" class="swatch blue"></button></div></div>
+        <div class="settings-panel"><div><b>Haptic feedback</b><small>Vibrate lightly when tiles move.</small></div><label class="switch"><input id="haptics-toggle" type="checkbox" checked><span></span></label></div>
+        <div class="settings-panel"><div><b>Sound effects</b><small>Subtle sounds during gameplay.</small></div><label class="switch"><input id="sound-toggle" type="checkbox"><span></span></label></div>
+        <div class="settings-panel"><div><b>Reduced motion</b><small>Limit movement and transitions.</small></div><label class="switch"><input id="motion-toggle" type="checkbox"><span></span></label></div>
+        <p class="settings-note">Settings and game progress are stored on this device. Clearing app data resets local progress.</p>
+      </section>
+    </main>
+    <nav class="bottom-nav"><button class="nav-item selected" id="nav-home"><span>⌂</span>Library</button><button class="nav-item" id="nav-settings"><span>⚙</span>Settings</button></nav>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
