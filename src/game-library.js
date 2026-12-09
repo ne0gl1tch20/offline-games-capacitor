@@ -14,7 +14,7 @@ async function digest(text) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(bytes)].map(n => n.toString(16).padStart(2, "0")).join("");
 }
-function validateCatalog(data) {
+export function validateCatalog(data) {
   if (!data || !Array.isArray(data.games) || data.games.length > 80) throw new Error("The game catalog is not valid.");
   const ids = new Set();
   for (const game of data.games) {
