@@ -53,6 +53,21 @@
         <div class="studio-scroll">
           <div class="studio-intro"><p class="eyebrow">MAKE SOMETHING PLAYABLE</p><h1>Game <em>Studio.</em></h1><p>Build a tiny HTML game, test it here, then export an installable ZIP. Your draft stays on this device.</p></div>
           <label class="studio-field studio-name">GAME TITLE<input id="studio-title" maxlength="60" autocomplete="off" spellcheck="false"></label>
+          <div class="studio-mode-tabs" role="tablist" aria-label="Studio workspace">
+            <button id="studio-visual-tab" class="selected" type="button" role="tab" aria-selected="true">VISUAL BUILDER</button>
+            <button id="studio-code-tab" type="button" role="tab" aria-selected="false">CODE EDITOR</button>
+          </div>
+          <section id="studio-visual-builder" class="visual-builder">
+            <div class="visual-builder-heading"><div><p class="eyebrow">SCENE DESIGNER</p><b>Build your screen</b></div><span id="visual-count">5 / 24 ELEMENTS</span></div>
+            <div class="visual-layout">
+              <aside class="visual-toolbox"><p class="eyebrow">ADD ELEMENT</p><div id="visual-palette"></div><button id="visual-clear" type="button">CLEAR SCENE</button></aside>
+              <div class="visual-workarea"><div class="visual-stage-label"><span>GAME CANVAS</span><span>PORTRAIT</span></div><div id="visual-stage" class="visual-stage"></div><p class="visual-hint">Tap an element to select and edit it.</p></div>
+            </div>
+            <div class="visual-inspector-panel"><div class="visual-inspector-heading"><b>Properties</b><button id="visual-reset" type="button">RESET STARTER</button></div><div id="visual-inspector" class="visual-inspector"></div></div>
+            <div class="visual-bottom"><div><b>Turn the scene into a game</b><small>Generate editable HTML, CSS and JavaScript.</small></div><button id="visual-generate" class="studio-primary" type="button">GENERATE CODE →</button></div>
+            <p id="visual-status" class="visual-status" role="status">Add elements, select them and change their properties.</p>
+          </section>
+          <div id="studio-code-workspace" hidden>
           <div class="studio-toolbar"><button id="studio-preview" class="studio-primary">PREVIEW</button><button id="studio-validate" class="studio-secondary">CHECK PROJECT</button><button id="studio-reset" class="studio-secondary">RESET STARTER</button></div>
           <div id="studio-validation" class="studio-validation" role="status"></div>
           <div class="studio-editor-grid">
@@ -64,6 +79,7 @@
           <div class="studio-preview-shell"><iframe id="studio-preview-frame" title="Game project preview" sandbox="allow-scripts"></iframe></div>
           <div class="studio-export-row"><div><b>Ready to take it out?</b><small>Export ZIP, then import it from the Game Shelf.</small></div><button id="studio-export" class="studio-primary">EXPORT ZIP ↓</button></div>
           <p class="studio-export-status" id="studio-export-status" role="status">Your project is stored locally. No account or server needed.</p>
+          </div>
         </div>
       </section>
       <section id="settings-view" class="view">
