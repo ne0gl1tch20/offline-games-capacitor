@@ -18,9 +18,9 @@ function validateCatalog(data) {
   if (!data || !Array.isArray(data.games) || data.games.length > 80) throw new Error("The game catalog is not valid.");
   const ids = new Set();
   for (const game of data.games) {
-    if (!/^[a-z0-9-]{2,48}$/.test(game.id) || ids.has(game.id) || !game.title || !Array.isArray(game.files) || !game.files.length || game.files.length > 30) throw new Error("A game entry in the catalog is invalid.");
+    if (!/^[a-z0-9-]{2,48}$/.test(game.id) || ids.has(game.id) || typeof game.title !== "string" || game.title.length > 60 || !Array.isArray(game.files) || !game.files.length || game.files.length > 30) throw new Error("A game entry in the catalog is invalid.");
     ids.add(game.id);
-    if (!safePath(game.entry) || !game.files.some(file => file.path === game.entry)) throw new Error("A game entry point is invalid.");
+    if (!safePath(game.entry) || !game.entry.toLowerCase().endsWith(".html") || !game.files.some(file => file.path === game.entry)) throw new Error("A game entry point is invalid.");
     for (const file of game.files) if (!safePath(file.path) || !/^[a-f0-9]{64}$/.test(file.sha256)) throw new Error("A game asset entry is invalid.");
   }
   return data;
@@ -47,12 +47,18 @@ export async function installGame(game, onProgress = () => {}) {
   const stageName = `arcade-stage-${game.id}-${game.version}-${Date.now()}`;
   const stage = await caches.open(stageName);
   try {
+    let totalBytes = 0;
     for (let i = 0; i < game.files.length; i++) {
       const file = game.files[i], key = cacheKey(game, file.path);
       onProgress({ current: i + 1, total: game.files.length, stage: "download", file: file.path });
       const remote = await fetch(RAW + "games/" + game.id + "/" + file.path, { cache: "no-store" });
       if (!remote.ok) throw new Error("Could not download " + file.path + ".");
+      const declaredSize = Number(remote.headers.get("content-length") || 0);
+      if (declaredSize > 5 * 1024 * 1024) throw new Error("A game file is larger than the 5 MB per-file limit.");
       const body = await remote.text();
+      const byteLength = new TextEncoder().encode(body).byteLength;
+      totalBytes += byteLength;
+      if (byteLength > 5 * 1024 * 1024 || totalBytes > 20 * 1024 * 1024) throw new Error("This game exceeds the download size limit.");
       if (await digest(body) !== file.sha256) throw new Error("Integrity check failed for " + file.path + ".");
       await stage.put(key, new Response(body, { headers: { "content-type": "text/html; charset=utf-8" } }));
     }
