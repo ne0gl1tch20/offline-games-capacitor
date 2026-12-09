@@ -1,4 +1,4 @@
-import "./style.css";
+import "./style.css";\nimport { Capacitor } from "@capacitor/core";\nimport { StatusBar, Style } from "@capacitor/status-bar";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { newGame, move } from "./game.js";
 import { syncWebPlay, getWebPlayStatus, buildWebPlayDocument } from "./web-sync.js";\nimport { mountArcadeGame } from "./arcade-games.js";
@@ -162,4 +162,4 @@ $("board").addEventListener("touchend", e => {
   touchStart = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
   play(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
 }, { passive: true });
-applySettings(); render(); persist(); refreshWebPlayStatus();
+if (Capacitor.isNativePlatform()) {\n  StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});\n  StatusBar.setBackgroundColor({ color: "#101116" }).catch(() => {});\n  StatusBar.setStyle({ style: Style.Light }).catch(() => {});\n}\napplySettings(); render(); persist(); refreshWebPlayStatus();
