@@ -44,33 +44,35 @@ export function getInstalledGames() { return installedState(); }
 export async function installGame(game, onProgress = () => {}) {
   if (!navigator.onLine) throw new Error("Connect once to download this game. Installed games work offline.");
   const cacheName = `arcade-game-${game.id}-${game.version}`;
-  const cache = await caches.open(cacheName);
-  const staged = [];
+  const stageName = `arcade-stage-${game.id}-${game.version}-${Date.now()}`;
+  const stage = await caches.open(stageName);
   try {
     for (let i = 0; i < game.files.length; i++) {
       const file = game.files[i], key = cacheKey(game, file.path);
-      let response = await cache.match(key);
-      if (!response) {
-        onProgress({ current: i + 1, total: game.files.length, stage: "download", file: file.path });
-        const remote = await fetch(RAW + "games/" + game.id + "/" + file.path, { cache: "no-store" });
-        if (!remote.ok) throw new Error("Could not download " + file.path + ".");
-        const body = await remote.text();
-        if (await digest(body) !== file.sha256) throw new Error("Integrity check failed for " + file.path + ".");
-        response = new Response(body, { headers: { "content-type": "text/html; charset=utf-8" } });
-        await cache.put(key, response.clone());
-      } else {
-        const body = await response.clone().text();
-        if (await digest(body) !== file.sha256) throw new Error("A stored game file failed its integrity check.");
-      }
-      staged.push(key);
+      onProgress({ current: i + 1, total: game.files.length, stage: "download", file: file.path });
+      const remote = await fetch(RAW + "games/" + game.id + "/" + file.path, { cache: "no-store" });
+      if (!remote.ok) throw new Error("Could not download " + file.path + ".");
+      const body = await remote.text();
+      if (await digest(body) !== file.sha256) throw new Error("Integrity check failed for " + file.path + ".");
+      await stage.put(key, new Response(body, { headers: { "content-type": "text/html; charset=utf-8" } }));
+    }
+    const finalCache = await caches.open(cacheName);
+    for (const file of game.files) {
+      const key = cacheKey(game, file.path), response = await stage.match(key);
+      if (!response) throw new Error("A verified game file is missing from staging.");
+      await finalCache.put(key, response);
     }
     const installed = installedState();
+    const previous = installed[game.id];
     installed[game.id] = { version: game.version, title: game.title, installedAt: Date.now(), cacheName };
     saveInstalled(installed);
+    if (previous?.cacheName && previous.cacheName !== cacheName) await caches.delete(previous.cacheName);
+    await caches.delete(stageName);
     onProgress({ stage: "complete", title: game.title });
     return installed[game.id];
   } catch (error) {
-    if (!installedState()[game.id]) await caches.delete(cacheName);
+    await caches.delete(stageName);
+    if (installedState()[game.id]?.cacheName !== cacheName) await caches.delete(cacheName);
     throw error;
   }
 }
