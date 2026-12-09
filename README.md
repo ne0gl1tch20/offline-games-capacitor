@@ -71,3 +71,10 @@ Classic JavaScript scripts and local CSS, images, audio, video, fonts and JSON a
 Open **Create** from the Game Shelf to start a small HTML game directly on the device. The editor includes a starter project, local draft autosave, a sandboxed preview, project checks, and ZIP export. The exported archive contains `arcade-game.json`, `index.html`, `style.css`, and `game.js`, ready for **Import ZIP**.
 
 The starter format uses one HTML entry, one stylesheet, and one classic JavaScript file. Keep project assets local. ES modules and remote URL dependencies are not supported by the current offline player. Studio validates required document structure, local file references, file size limits, and unsupported dependencies before export.
+
+
+### Visual game builder
+
+Pocket Studio also includes a touch-first visual scene builder. Add headings, text, buttons, score counters, and emoji art to a portrait game canvas; select an element to edit its text, color, and size. Buttons can be wired to simple built-in actions: increment the score, change the background, or change their label. The scene is saved locally on the device.
+
+Choose **Generate Code** to convert the scene into normal editable HTML, CSS, and JavaScript. From the Code Editor you can inspect the generated source, preview it, validate it, and export the standard installable ZIP. The visual builder is intentionally a starter-level scene composer, not a full drag-and-drop game engine yet.
