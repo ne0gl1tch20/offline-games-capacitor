@@ -89,7 +89,7 @@ export async function getInstalledGameDocument(game) {
   const entry = await cache.match(cacheKey(game, game.entry));
   if (!entry) throw new Error("The installed game files are incomplete.");
   let html = await entry.text();
-  const csp = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src data:;\">";
+  const csp = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src data:; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none';\">";
   html = html.replace(/<head([^>]*)>/i, match => match + csp);
   return html;
 }
