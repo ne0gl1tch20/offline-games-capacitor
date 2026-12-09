@@ -59,13 +59,9 @@ const mimeFor = path => {
   const ext = path.split(".").pop().toLowerCase();
   return ({ html:"text/html", css:"text/css", js:"text/javascript", json:"application/json", png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", gif:"image/gif", svg:"image/svg+xml", ico:"image/x-icon", mp3:"audio/mpeg", ogg:"audio/ogg", wav:"audio/wav", mp4:"video/mp4", webm:"video/webm", woff:"font/woff", woff2:"font/woff2", ttf:"font/ttf", otf:"font/otf" })[ext] || "application/octet-stream";
 };
-export async function importGameArchive(file, onProgress = () => {}) {
-  if (!file || !/\.zip$/i.test(file.name || "")) throw new Error("Choose a .zip game project.");
-  if (!Number.isFinite(file.size) || file.size < 1 || file.size > MAX_ARCHIVE_BYTES) throw new Error("ZIP files must be 12 MB or smaller.");
-  if (!crypto?.subtle) throw new Error("This device cannot verify imported game files.");
-  onProgress({ stage: "reading" });
-  const compressed = new Uint8Array(await file.arrayBuffer());
-  let metadata = null, extracted;
+export function extractArchiveBytes(compressed) {
+  if (!(compressed instanceof Uint8Array) || compressed.byteLength < 1 || compressed.byteLength > MAX_ARCHIVE_BYTES) throw new Error("ZIP files must be 12 MB or smaller.");
+  let extracted;
   const accepted = [];
   let preflightTotal = 0, preflightFiles = 0, archiveEntries = 0;
   try {
@@ -94,6 +90,16 @@ export async function importGameArchive(file, onProgress = () => {}) {
     throw new Error(error?.message || "The ZIP could not be opened. Check that it is a valid, unencrypted ZIP file.");
   }
   if (Object.keys(extracted).length !== accepted.length) throw new Error("Some files in the ZIP could not be extracted.");
+  return extracted;
+}
+export async function importGameArchive(file, onProgress = () => {}) {
+  if (!file || !/\\.zip$/i.test(file.name || "")) throw new Error("Choose a .zip game project.");
+  if (!Number.isFinite(file.size) || file.size < 1 || file.size > MAX_ARCHIVE_BYTES) throw new Error("ZIP files must be 12 MB or smaller.");
+  if (!crypto?.subtle) throw new Error("This device cannot verify imported game files.");
+  onProgress({ stage: "reading" });
+  const compressed = new Uint8Array(await file.arrayBuffer());
+  let metadata = null;
+  const extracted = extractArchiveBytes(compressed);
   const manifestBytes = extracted[MANIFEST];
   if (manifestBytes) {
     try { metadata = JSON.parse(new TextDecoder().decode(manifestBytes)); }
